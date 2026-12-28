@@ -86,3 +86,71 @@ export const deletePlace = createServerFn({ method: "POST" })
     await sql`delete from addresses where id = ${data} and customer_id = ${id}`;
     return loadPlaces(context.userId);
   });
+
+export const findPlace = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { street: string; landmark: string }) => cleanWords(input))
+  .handler(async ({ data }) => {
+    const found = await searchMap(`${data.street}, ${data.landmark}`);
+    if (!found) throw new Error("No map result for that street and landmark. Use the place you are standing.");
+    return { ...data, line: lineOf(data.street, data.landmark), lat: found.lat, lng: found.lng };
+  });
+
+export const placeFromHere = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { lat: number; lng: number }) => {
+    assertCoords(input.lat, input.lng);
+    return { lat: input.lat, lng: input.lng };
+  })
+  .handler(async ({ data }) => {
+    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${data.lat}&lon=${data.lng}`;
+    const row = await readMap<{ address?: Record<string, string> }>(url);
+    const address = row?.address ?? {};
+    const street = first(address, ["road", "pedestrian", "residential", "neighbourhood", "suburb"]) || "This street";
+    let landmark = first(address, ["amenity", "shop", "building", "tourism", "neighbourhood", "suburb", "city", "town", "village"]) || "Nearby";
+    if (landmark === street) landmark = first(address, ["city", "town", "village", "suburb"]) || "Nearby";
+    return { street, landmark, line: lineOf(street, landmark), lat: data.lat, lng: data.lng };
+  });
+
+function cleanWords(input: { street: string; landmark: string }) {
+  const street = input.street.trim().replace(/\s+/g, " ");
+  const landmark = input.landmark.trim().replace(/\s+/g, " ");
+  if (street.length < 3 || street.length > 80) throw new Error("Enter the street.");
+  if (landmark.length < 2 || landmark.length > 80) throw new Error("Enter a landmark.");
+  return { street, landmark };
+}
+
+function lineOf(street: string, landmark: string) {
+  return `${street} · ${landmark}`;
+}
+
+function first(address: Record<string, string>, keys: string[]) {
+  for (const key of keys) {
+    const value = address[key]?.trim();
+    if (value) return value;
+  }
+  return "";
+}
+
+async function searchMap(query: string) {
+  const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(query)}`;
+  const rows = await readMap<{ lat: string; lon: string }[]>(url);
+  const row = rows?.[0];
+  if (!row) return null;
+  const lat = Number(row.lat);
+  const lng = Number(row.lon);
+  assertCoords(lat, lng);
+  return { lat, lng };
+}
+
+async function readMap<T>(url: string): Promise<T | null> {
+  const response = await fetch(url, {
+    headers: {
+      Accept: "application/json",
+      "User-Agent": "RoadResQ/1.0 (roadside assistance)",
+    },
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!response.ok) throw new Error("The map lookup did not answer. Try again.");
+  return (await response.json()) as T;
+}

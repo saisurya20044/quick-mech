@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { fieldClass } from "@/components/auth-frame";
+import { JobMap } from "@/components/job-map";
+import { findPlace, placeFromHere } from "@/lib/places";
 import { FollowUpPanel } from "@/components/follow-up";
 import { Inbox } from "@/components/inbox";
 import { JobRail } from "@/components/job-rail";
@@ -399,11 +401,28 @@ function OnlinePanel({
   onChanged: (board: MechanicBoard) => void;
   onError: (message: string) => void;
 }) {
-  const [lat, setLat] = useState(board.profile.location ? String(board.profile.location.lat) : "");
-  const [lng, setLng] = useState(board.profile.location ? String(board.profile.location.lng) : "");
+  const saved = board.profile.location;
+  const [street, setStreet] = useState("");
+  const [landmark, setLandmark] = useState("");
+  const [pin, setPin] = useState<{ lat: number; lng: number } | null>(saved ? { lat: saved.lat, lng: saved.lng } : null);
   const [note, setNote] = useState("");
   const [pending, setPending] = useState(false);
   const allowed = canGoOnline(board.profile.verification);
+
+  useEffect(() => {
+    if (!saved) return;
+    let cancelled = false;
+    placeFromHere({ data: { lat: saved.lat, lng: saved.lng } })
+      .then((place) => {
+        if (cancelled) return;
+        setStreet(place.street);
+        setLandmark(place.landmark);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [saved]);
 
   async function setOnline(online: boolean) {
     setPending(true);
@@ -423,7 +442,8 @@ function OnlinePanel({
     setPending(true);
     setNote("");
     try {
-      const next = await saveMechanicLocation({ data: { lat: Number(lat), lng: Number(lng) } });
+      const located = pin ?? (await findPlace({ data: { street, landmark } }));
+      const next = await saveMechanicLocation({ data: { lat: located.lat, lng: located.lng } });
       if (!next.ok) onError("Only a mechanic can save a location.");
       else onChanged(next);
     } catch (err: unknown) {
@@ -461,46 +481,48 @@ function OnlinePanel({
         </button>
       </div>
       <form onSubmit={onSubmit} className="space-y-3">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="block text-sm font-medium text-navy">
-            Latitude
-            <input className={fieldClass} inputMode="decimal" value={lat} onChange={(event) => setLat(event.target.value)} required />
-          </label>
-          <label className="block text-sm font-medium text-navy">
-            Longitude
-            <input className={fieldClass} inputMode="decimal" value={lng} onChange={(event) => setLng(event.target.value)} required />
-          </label>
-        </div>
+        {pin ? (
+          <JobMap job={pin} mechanic={null} place={street && landmark ? `${street} · ${landmark}` : "Your workshop"} helper={null} solo />
+        ) : null}
+        <label className="block text-sm font-medium text-navy">
+          Street
+          <input className={fieldClass} value={street} onChange={(event) => { setStreet(event.target.value); setPin(null); }} required />
+        </label>
+        <label className="block text-sm font-medium text-navy">
+          Landmark
+          <input className={fieldClass} value={landmark} onChange={(event) => { setLandmark(event.target.value); setPin(null); }} required />
+        </label>
         <button
           type="button"
           className="rounded-lg border border-line bg-card px-4 py-3 text-sm font-medium text-navy"
           onClick={() => {
             setNote("");
             if (!navigator.geolocation) {
-              setNote("This browser has no location service. Type the coordinates.");
+              setNote("This browser has no location service. Type the street and a landmark.");
               return;
             }
             navigator.geolocation.getCurrentPosition(
               (pos) => {
-                setLat(pos.coords.latitude.toFixed(5));
-                setLng(pos.coords.longitude.toFixed(5));
-                setNote("Coordinates filled from this device.");
+                const here = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                setPin(here);
+                placeFromHere({ data: here })
+                  .then((place) => {
+                    setStreet(place.street);
+                    setLandmark(place.landmark);
+                    setPin({ lat: place.lat, lng: place.lng });
+                    setNote(place.line);
+                  })
+                  .catch(() => setNote("Could not name this place. Type the street and a landmark."));
               },
-              () => setNote("Location was blocked. Type the coordinates."),
+              () => setNote("Location was blocked. Type the street and a landmark."),
               { enableHighAccuracy: true, timeout: 8000 },
             );
           }}
         >
-          Use this device’s location
+          Use where I am
         </button>
         {note ? <p className="text-sm text-muted">{note}</p> : null}
-        {board.profile.location ? (
-          <p className="text-sm text-muted">
-            Last saved {board.profile.location.lat.toFixed(5)}, {board.profile.location.lng.toFixed(5)} · {board.profile.location.when}
-          </p>
-        ) : (
-          <p className="text-sm text-muted">No location saved yet.</p>
-        )}
+        {saved ? <p className="text-sm text-muted">Last saved {saved.when}.</p> : <p className="text-sm text-muted">No location saved yet.</p>}
         <button type="submit" disabled={pending} className="rounded-lg bg-blue px-4 py-3 text-sm font-medium text-paper disabled:opacity-60">
           {pending ? "Saving…" : "Save location"}
         </button>

@@ -16,7 +16,7 @@ import { FollowUpPanel } from "@/components/follow-up";
 import { Inbox } from "@/components/inbox";
 import { JobRail } from "@/components/job-rail";
 import { cancelRequest, getCustomerDispatch, type CustomerJob } from "@/lib/dispatch";
-import { deletePlace, getPlaces, savePlace, type SavedPlace } from "@/lib/places";
+import { deletePlace, findPlace, getPlaces, placeFromHere, savePlace, type SavedPlace } from "@/lib/places";
 
 type Tab = "request" | "vehicles" | "requests" | "profile";
 
@@ -218,9 +218,9 @@ function RequestForm({
   const [vehicleId, setVehicleId] = useState(board.vehicles[0]?.id ?? "");
   const [serviceId, setServiceId] = useState(board.services[0]?.id ?? "");
   const [problem, setProblem] = useState("");
-  const [address, setAddress] = useState("");
-  const [lat, setLat] = useState("");
-  const [lng, setLng] = useState("");
+  const [street, setStreet] = useState("");
+  const [landmark, setLandmark] = useState("");
+  const [pin, setPin] = useState<{ lat: number; lng: number } | null>(null);
   const [photo, setPhoto] = useState<string | null>(null);
   const [locNote, setLocNote] = useState("");
   const [pending, setPending] = useState(false);
@@ -258,14 +258,16 @@ function RequestForm({
     setPending(true);
     onError("");
     try {
+      const located = pin ?? (await findPlace({ data: { street, landmark } }));
+      const line = `${street.trim()} · ${landmark.trim()}`;
       const next = await createBooking({
         data: {
           vehicleId,
           serviceId,
           problem,
-          address,
-          lat: Number(lat),
-          lng: Number(lng),
+          address: line,
+          lat: located.lat,
+          lng: located.lng,
           photo,
         },
       });
@@ -285,16 +287,23 @@ function RequestForm({
   function useHere() {
     setLocNote("");
     if (!navigator.geolocation) {
-      setLocNote("This browser has no location service. Type the coordinates.");
+      setLocNote("This browser has no location service. Type the street and a landmark.");
       return;
     }
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setLat(pos.coords.latitude.toFixed(5));
-        setLng(pos.coords.longitude.toFixed(5));
-        setLocNote("Coordinates filled from this device. Still type the street or landmark.");
+        const here = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        setPin(here);
+        placeFromHere({ data: here })
+          .then((place) => {
+            setStreet(place.street);
+            setLandmark(place.landmark);
+            setPin({ lat: place.lat, lng: place.lng });
+            setLocNote(`${place.line}. You can edit either line.`);
+          })
+          .catch(() => setLocNote("Could not name this place. Type the street and a landmark."));
       },
-      () => setLocNote("Location was blocked. Type the address and coordinates."),
+      () => setLocNote("Location was blocked. Type the street and a landmark."),
       { enableHighAccuracy: true, timeout: 8000 },
     );
   }
@@ -349,21 +358,15 @@ function RequestForm({
         />
       </label>
       <label className="block text-sm font-medium text-navy">
-        Where you are
-        <input className={fieldClass} value={address} onChange={(event) => setAddress(event.target.value)} required />
+        Street
+        <input className={fieldClass} value={street} onChange={(event) => { setStreet(event.target.value); setPin(null); }} required />
       </label>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block text-sm font-medium text-navy">
-          Latitude
-          <input className={fieldClass} inputMode="decimal" value={lat} onChange={(event) => setLat(event.target.value)} required />
-        </label>
-        <label className="block text-sm font-medium text-navy">
-          Longitude
-          <input className={fieldClass} inputMode="decimal" value={lng} onChange={(event) => setLng(event.target.value)} required />
-        </label>
-      </div>
+      <label className="block text-sm font-medium text-navy">
+        Landmark
+        <input className={fieldClass} value={landmark} onChange={(event) => { setLandmark(event.target.value); setPin(null); }} required />
+      </label>
       <button type="button" onClick={useHere} className="rounded-lg border border-line bg-card px-4 py-3 text-sm font-medium text-navy">
-        Use this device’s location
+        Use where I am
       </button>
       {locNote ? <p className="text-sm text-muted">{locNote}</p> : null}
       {places.length > 0 ? (
@@ -374,9 +377,10 @@ function RequestForm({
               type="button"
               className="rounded-lg border border-line bg-card px-3 py-2 text-sm text-navy"
               onClick={() => {
-                setAddress(place.line);
-                setLat(String(place.lat));
-                setLng(String(place.lng));
+                const [savedStreet, savedLandmark] = place.line.split(" · ");
+                setStreet(savedStreet || place.line);
+                setLandmark(savedLandmark || "");
+                setPin({ lat: place.lat, lng: place.lng });
                 setLocNote(`Filled from ${place.label.toLowerCase()}.`);
               }}
             >
@@ -398,7 +402,10 @@ function RequestForm({
           type="button"
           className="rounded-lg border border-line px-3 py-2 text-sm font-medium text-navy"
           onClick={() => {
-            savePlace({ data: { label: placeLabel, line: address, lat: Number(lat), lng: Number(lng) } })
+            const line = `${street.trim()} · ${landmark.trim()}`;
+            const ready = pin ? Promise.resolve(pin) : findPlace({ data: { street, landmark } });
+            ready
+              .then((located) => savePlace({ data: { label: placeLabel, line, lat: located.lat, lng: located.lng } }))
               .then((next) => {
                 setPlaces(next);
                 setLocNote("Place saved for the next request.");

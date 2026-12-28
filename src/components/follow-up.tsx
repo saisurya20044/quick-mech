@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { fieldClass } from "@/components/auth-frame";
 import { JobMap } from "@/components/job-map";
+import { findPlace, placeFromHere } from "@/lib/places";
 import {
   confirmPayment,
   fileComplaint,
@@ -60,19 +61,19 @@ export function FollowUpPanel({ reference, status }: { reference: string; status
 
   return (
     <div className="mt-3 space-y-3 border-t border-line pt-3">
-      <JobMap job={follow.place} mechanic={follow.pin ? { lat: follow.pin.lat, lng: follow.pin.lng } : null} />
+      <JobMap
+        job={follow.place}
+        mechanic={follow.pin ? { lat: follow.pin.lat, lng: follow.pin.lng } : null}
+        place={follow.place.line}
+        helper={follow.helper}
+      />
       {follow.track ? (
         <p className="text-sm text-ink">
-          Latest pin {follow.track.lat.toFixed(5)}, {follow.track.lng.toFixed(5)} · {follow.track.distanceKm} km from the
-          bike · {follow.track.when}. This refreshes every few seconds.
+          {follow.track.distanceKm} km from the bike · {follow.track.when}. This refreshes every few seconds.
         </p>
       ) : null}
       {follow.role === "mechanic" && LIVE.has(follow.status) ? (
-        <PositionForm
-          reference={reference}
-          pending={pending}
-          onSend={(lat, lng) => run(() => sendPosition({ data: { reference, lat, lng } }))}
-        />
+        <PositionForm reference={reference} pending={pending} onSend={(lat, lng) => run(() => sendPosition({ data: { reference, lat, lng } }))} />
       ) : null}
       {follow.status === "COMPLETED" ? (
         <BillBlock follow={follow} pending={pending} onRun={run} />
@@ -91,47 +92,60 @@ function PositionForm({
   pending: boolean;
   onSend: (lat: number, lng: number) => void;
 }) {
-  const [lat, setLat] = useState("");
-  const [lng, setLng] = useState("");
+  const [street, setStreet] = useState("");
+  const [landmark, setLandmark] = useState("");
   const [note, setNote] = useState("");
+
+  async function sendHere() {
+    setNote("");
+    if (!navigator.geolocation) {
+      setNote("This browser has no location service.");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        placeFromHere({ data: { lat: pos.coords.latitude, lng: pos.coords.longitude } })
+          .then((place) => {
+            setStreet(place.street);
+            setLandmark(place.landmark);
+            setNote(`${place.line}. Position sent.`);
+            onSend(place.lat, place.lng);
+          })
+          .catch((err: unknown) => setNote(err instanceof Error ? err.message : "Could not read that place."));
+      },
+      () => setNote("Location was blocked."),
+      { enableHighAccuracy: true, timeout: 8000 },
+    );
+  }
 
   return (
     <form
       className="space-y-2"
       onSubmit={(event) => {
         event.preventDefault();
-        onSend(Number(lat), Number(lng));
+        findPlace({ data: { street, landmark } })
+          .then((place) => {
+            setNote(`${place.line}. Position sent.`);
+            onSend(place.lat, place.lng);
+          })
+          .catch((err: unknown) => setNote(err instanceof Error ? err.message : "Could not look up that place."));
       }}
     >
       <p className="text-sm font-medium text-navy">Send a new position for {reference}</p>
-      <div className="grid gap-2 sm:grid-cols-2">
-        <input className={fieldClass} inputMode="decimal" placeholder="Latitude" value={lat} onChange={(event) => setLat(event.target.value)} required />
-        <input className={fieldClass} inputMode="decimal" placeholder="Longitude" value={lng} onChange={(event) => setLng(event.target.value)} required />
-      </div>
+      <label className="block text-sm font-medium text-navy">
+        Street
+        <input className={fieldClass} value={street} onChange={(event) => setStreet(event.target.value)} required />
+      </label>
+      <label className="block text-sm font-medium text-navy">
+        Landmark
+        <input className={fieldClass} value={landmark} onChange={(event) => setLandmark(event.target.value)} required />
+      </label>
       <div className="flex flex-wrap gap-2">
         <button type="submit" disabled={pending} className="rounded-lg bg-navy px-3 py-2 text-sm font-medium text-paper">
-          Send position
+          Send this place
         </button>
-        <button
-          type="button"
-          className="rounded-lg border border-line px-3 py-2 text-sm font-medium text-navy"
-          onClick={() => {
-            if (!navigator.geolocation) {
-              setNote("This browser has no location service.");
-              return;
-            }
-            navigator.geolocation.getCurrentPosition(
-              (pos) => {
-                setLat(pos.coords.latitude.toFixed(5));
-                setLng(pos.coords.longitude.toFixed(5));
-                setNote("Coordinates filled from this device.");
-              },
-              () => setNote("Location was blocked."),
-              { enableHighAccuracy: true, timeout: 8000 },
-            );
-          }}
-        >
-          Use this device
+        <button type="button" className="rounded-lg border border-line px-3 py-2 text-sm font-medium text-navy" onClick={() => void sendHere()}>
+          Use where I am
         </button>
       </div>
       {note ? <p className="text-sm text-muted">{note}</p> : null}

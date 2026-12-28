@@ -17,9 +17,10 @@ export type FollowUp = {
   paymentAmount: number | null;
   review: { stars: number; comment: string } | null;
   complaint: { body: string; status: string } | null;
-  place: { lat: number; lng: number };
+  place: { lat: number; lng: number; line: string };
   pin: { lat: number; lng: number; when: string; distanceKm: number } | null;
   track: { lat: number; lng: number; when: string; distanceKm: number } | null;
+  helper: { name: string; workshop: string; mobile: string; distanceKm: number } | null;
   role: "customer" | "mechanic";
 };
 
@@ -115,6 +116,15 @@ async function loadFollowUp(userId: string, reference: string): Promise<FollowUp
         limit 1
       `
     : [];
+  const details = await sql<{ address: string; name: string | null; workshop: string | null; mobile: string | null }>`
+    select b.address, bu.name, m.workshop_name as workshop, u.mobile
+    from bookings b
+    left join mechanics m on m.id = b.mechanic_id
+    left join users u on u.id = m.user_id
+    left join "user" bu on bu.id = m.user_id
+    where b.id = ${job.bookingId}
+  `;
+  const detail = details[0];
   const pay = pays[0];
   const review = reviews[0];
   const complaint = complaints[0];
@@ -137,9 +147,18 @@ async function loadFollowUp(userId: string, reference: string): Promise<FollowUp
     paymentAmount: pay ? Number(pay.amount) : null,
     review: review ? { stars: Number(review.stars), comment: review.comment ?? "" } : null,
     complaint: complaint ? { body: complaint.body, status: complaint.status } : null,
-    place: { lat: job.jobLat, lng: job.jobLng },
+    place: { lat: job.jobLat, lng: job.jobLng, line: detail?.address ?? "" },
     pin,
     track: pin && LIVE.includes(job.status) ? pin : null,
+    helper:
+      pin && detail?.name
+        ? {
+            name: detail.name,
+            workshop: detail.workshop ?? "",
+            mobile: detail.mobile ?? "",
+            distanceKm: pin.distanceKm,
+          }
+        : null,
     role: job.role,
   };
 }
