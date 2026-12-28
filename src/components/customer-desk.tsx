@@ -18,6 +18,73 @@ import { JobRail } from "@/components/job-rail";
 import { cancelRequest, getCustomerDispatch, type CustomerJob } from "@/lib/dispatch";
 import { deletePlace, findPlace, getPlaces, placeFromHere, savePlace, type SavedPlace } from "@/lib/places";
 
+const PROBLEM_OPTIONS: Record<string, string[]> = {
+  "bike-not-starting": [
+    "The engine will not turn over.",
+    "It starts, then dies straight away.",
+    "The starter only clicks.",
+    "The key turns and nothing happens.",
+  ],
+  "battery-failure": [
+    "The battery is completely flat.",
+    "The lights are dim and it will not start.",
+    "I need a jump-start.",
+    "The battery dies after a short ride.",
+  ],
+  "tyre-puncture": [
+    "The front tyre is flat.",
+    "The rear tyre is flat.",
+    "It is a slow puncture and still losing air.",
+    "The tube has blown out.",
+  ],
+  chain: [
+    "The chain has come off.",
+    "The chain has snapped.",
+    "The chain is too loose to ride.",
+    "The chain is jammed.",
+  ],
+  brakes: [
+    "The front brake will not hold.",
+    "The rear brake will not hold.",
+    "The lever feels spongy.",
+    "A brake is stuck on.",
+  ],
+  clutch: [
+    "The clutch is slipping.",
+    "The clutch will not engage.",
+    "The clutch cable feels broken.",
+    "The bike creeps in gear with the lever pulled.",
+  ],
+  engine: [
+    "The engine is knocking.",
+    "The engine is overheating.",
+    "There is smoke from the engine.",
+    "It lost power and will not rev.",
+  ],
+  fuel: [
+    "I have run out of fuel.",
+    "Fuel is not reaching the engine.",
+    "Petrol is leaking.",
+    "It coughs and dies under load.",
+  ],
+  electrical: [
+    "The lights do not work.",
+    "The horn does not work.",
+    "An indicator or a wire has failed.",
+    "The charging light stays on.",
+  ],
+  general: [
+    "There is a strange noise while riding.",
+    "The bike will not move.",
+    "It is still rideable, but something is wrong.",
+    "I need a check before I ride further.",
+  ],
+};
+
+function problemsFor(serviceId: string) {
+  return PROBLEM_OPTIONS[serviceId] ?? PROBLEM_OPTIONS.general;
+}
+
 type Tab = "request" | "vehicles" | "requests" | "profile";
 
 export function CustomerDesk() {
@@ -217,7 +284,7 @@ function RequestForm({
 }) {
   const [vehicleId, setVehicleId] = useState(board.vehicles[0]?.id ?? "");
   const [serviceId, setServiceId] = useState(board.services[0]?.id ?? "");
-  const [problem, setProblem] = useState("");
+  const [problem, setProblem] = useState(problemsFor(board.services[0]?.id ?? "")[0]);
   const [street, setStreet] = useState("");
   const [landmark, setLandmark] = useState("");
   const [pin, setPin] = useState<{ lat: number; lng: number } | null>(null);
@@ -327,7 +394,10 @@ function RequestForm({
                 type="radio"
                 name="service"
                 checked={serviceId === service.id}
-                onChange={() => setServiceId(service.id)}
+                onChange={() => {
+                  setServiceId(service.id);
+                  setProblem(problemsFor(service.id)[0]);
+                }}
               />
               <span className="font-semibold">{service.name}</span>
               <span className="mt-1 block text-sm opacity-80">
@@ -347,16 +417,25 @@ function RequestForm({
           ))}
         </select>
       </label>
-      <label className="block text-sm font-medium text-navy">
-        What happened
-        <textarea
-          className={fieldClass}
-          rows={3}
-          value={problem}
-          onChange={(event) => setProblem(event.target.value)}
-          required
-        />
-      </label>
+      <fieldset>
+        <legend className="text-sm font-medium text-navy">What happened</legend>
+        <div className="mt-2 grid gap-2">
+          {problemsFor(serviceId).map((option) => (
+            <button
+              key={option}
+              type="button"
+              className={
+                problem === option
+                  ? "rounded-lg bg-navy px-3 py-3 text-left text-sm font-medium text-paper"
+                  : "rounded-lg border border-line bg-card px-3 py-3 text-left text-sm font-medium text-navy"
+              }
+              onClick={() => setProblem(option)}
+            >
+              {option}
+            </button>
+          ))}
+        </div>
+      </fieldset>
       <label className="block text-sm font-medium text-navy">
         Street
         <input className={fieldClass} value={street} onChange={(event) => { setStreet(event.target.value); setPin(null); }} required />
