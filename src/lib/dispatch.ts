@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { authMiddleware } from "@/lib/auth/middleware";
 import { getSql } from "@/lib/db";
+import { assertCoords } from "@/lib/customer-input";
 import { canCancel, distanceKm, nextStatus } from "@/lib/dispatch-rules";
 import { notifyParties } from "@/lib/notify";
 
@@ -22,6 +23,7 @@ export type CustomerJob = {
   canCancel: boolean;
   assignee: { name: string; workshop: string; mobile: string } | null;
   nearby: NearbyMechanic[];
+  estimate: AverageBill | null;
 };
 
 export type MechanicOffer = {
@@ -35,6 +37,25 @@ export type MechanicOffer = {
   next: string | null;
   customer: { name: string; mobile: string } | null;
 };
+
+const TRAVEL_PER_KM = 20;
+
+export type AverageBill = {
+  repair: number;
+  km: number | null;
+  travel: number;
+  perKm: number;
+  total: number;
+};
+
+export function averageBill(priceMin: number, priceMax: number, distancesKm: number[]): AverageBill {
+  const repair = Math.round((priceMin + priceMax) / 2);
+  const km = distancesKm.length
+    ? Math.round((distancesKm.reduce((sum, value) => sum + value, 0) / distancesKm.length) * 10) / 10
+    : null;
+  const travel = km == null ? 0 : Math.round(km * TRAVEL_PER_KM);
+  return { repair, km, travel, perKm: TRAVEL_PER_KM, total: repair + travel };
+}
 
 function referenceOf(value: string): string {
   const next = value.trim().toUpperCase();
@@ -127,6 +148,33 @@ export const getCustomerDispatch = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
   .handler(async ({ context }) => loadCustomerJobs(context.userId));
 
+export const quoteAverage = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: { serviceId: string; lat: number; lng: number }) => {
+    const serviceId = input.serviceId.trim();
+    if (!/^[a-z0-9-]{2,40}$/.test(serviceId)) throw new Error("Choose a repair.");
+    assertCoords(input.lat, input.lng);
+    return { serviceId, lat: input.lat, lng: input.lng };
+  })
+  .handler(async ({ data }) => {
+    const sql = await getSql();
+    const rows = await sql<{ price_min: number; price_max: number }>`
+      select price_min, price_max from service_categories where id = ${data.serviceId} and active = true
+    `;
+    if (!rows[0]) throw new Error("That repair is not available.");
+    const nearby = await nearbyFor({
+      service_id: data.serviceId,
+      lat: data.lat,
+      lng: data.lng,
+      status: "PENDING",
+    });
+    return averageBill(
+      Number(rows[0].price_min),
+      Number(rows[0].price_max),
+      nearby.map((person) => person.distanceKm),
+    );
+  });
+
 async function loadCustomerJobs(userId: string): Promise<CustomerJob[] | null> {
   const sql = await getSql();
   const customer = await sql<{ id: string }>`
@@ -143,6 +191,8 @@ async function loadCustomerJobs(userId: string): Promise<CustomerJob[] | null> {
       problem: string;
       address: string;
       when: string;
+      price_min: number;
+      price_max: number;
       lat: number;
       lng: number;
       expires_at: string | null;
@@ -152,6 +202,7 @@ async function loadCustomerJobs(userId: string): Promise<CustomerJob[] | null> {
     }>`
       select b.public_ref as reference, b.status, s.name as service, b.service_id,
              b.problem_text as problem, b.address, b.lat, b.lng, b.expires_at::text as expires_at,
+             s.price_min, s.price_max,
              to_char(b.created_at at time zone 'UTC', 'DD Mon HH24:MI') || ' UTC' as when,
              case when b.status in ('PENDING', 'CANCELLED', 'REJECTED') then null else bu.name end as assignee_name,
              case when b.status in ('PENDING', 'CANCELLED', 'REJECTED') then null else m.workshop_name end as assignee_workshop,
@@ -167,6 +218,14 @@ async function loadCustomerJobs(userId: string): Promise<CustomerJob[] | null> {
     const jobs: CustomerJob[] = [];
     for (const row of rows) {
       const expired = row.status === "PENDING" && !!row.expires_at && new Date(row.expires_at).getTime() < Date.now();
+      const nearby = expired
+        ? []
+        : await nearbyFor({
+            service_id: row.service_id,
+            lat: Number(row.lat),
+            lng: Number(row.lng),
+            status: row.status,
+          });
       jobs.push({
         reference: row.reference,
         status: expired ? "EXPIRED" : row.status,
@@ -183,14 +242,15 @@ async function loadCustomerJobs(userId: string): Promise<CustomerJob[] | null> {
               mobile: row.assignee_mobile ?? "",
             }
           : null,
-        nearby: expired
-          ? []
-          : await nearbyFor({
-              service_id: row.service_id,
-              lat: Number(row.lat),
-              lng: Number(row.lng),
-              status: row.status,
-            }),
+        nearby,
+        estimate:
+          row.status === "PENDING" && !expired
+            ? averageBill(
+                Number(row.price_min),
+                Number(row.price_max),
+                nearby.map((person) => person.distanceKm),
+              )
+            : null,
       });
     }
     return jobs;

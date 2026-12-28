@@ -15,7 +15,7 @@ import { fieldClass } from "@/components/auth-frame";
 import { FollowUpPanel } from "@/components/follow-up";
 import { Inbox } from "@/components/inbox";
 import { JobRail } from "@/components/job-rail";
-import { cancelRequest, getCustomerDispatch, type CustomerJob } from "@/lib/dispatch";
+import { averageBill, cancelRequest, getCustomerDispatch, quoteAverage, type AverageBill, type CustomerJob } from "@/lib/dispatch";
 import { deletePlace, findPlace, getPlaces, placeFromHere, savePlace, type SavedPlace } from "@/lib/places";
 
 const PROBLEM_OPTIONS: Record<string, string[]> = {
@@ -361,6 +361,30 @@ function RequestForm({
   const [pending, setPending] = useState(false);
   const [places, setPlaces] = useState<SavedPlace[]>([]);
   const [placeLabel, setPlaceLabel] = useState<"HOME" | "WORK" | "OTHER">("HOME");
+  const chosen = board.services.find((service) => service.id === serviceId);
+  const [quote, setQuote] = useState<AverageBill | null>(
+    chosen ? averageBill(chosen.priceMin, chosen.priceMax, []) : null,
+  );
+
+  useEffect(() => {
+    if (!chosen) return;
+    const local = averageBill(chosen.priceMin, chosen.priceMax, []);
+    if (!pin) {
+      setQuote(local);
+      return;
+    }
+    let cancelled = false;
+    quoteAverage({ data: { serviceId, lat: pin.lat, lng: pin.lng } })
+      .then((next) => {
+        if (!cancelled) setQuote(next);
+      })
+      .catch(() => {
+        if (!cancelled) setQuote(local);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [chosen, pin, serviceId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -516,6 +540,15 @@ function RequestForm({
           ))}
         </div>
       </fieldset>
+      {quote ? (
+        <p className="rounded-xl border border-line bg-card p-4 text-sm text-ink">
+          <span className="font-semibold text-navy">Average bill {rupees(quote.total)}.</span>{" "}
+          {quote.km == null
+            ? `Repair ${rupees(quote.repair)} for this fault. Travel is ₹${quote.perKm} per km once a mechanic is in range.`
+            : `Repair ${rupees(quote.repair)} for this fault, plus ${rupees(quote.travel)} for ${quote.km} km at ₹${quote.perKm} per km.`}
+          <span className="mt-1 block text-muted">An average, not the final bill. The mechanic sets that after the repair.</span>
+        </p>
+      ) : null}
       <label className="block text-sm font-medium text-navy">
         Street
         <input className={fieldClass} value={street} onChange={(event) => { setStreet(event.target.value); setPin(null); }} required />
@@ -616,6 +649,10 @@ function RequestForm({
       </button>
     </form>
   );
+}
+
+function rupees(amount: number) {
+  return `₹${amount.toLocaleString("en-IN")}`;
 }
 
 function vehicleName(vehicle: { manufacturer: string; model: string }) {
@@ -816,6 +853,14 @@ function RequestList() {
           <JobRail status={job.status} />
           <p className="mt-1 text-sm text-ink">{job.service}</p>
           <p className="mt-2 text-sm">{job.problem}</p>
+          {job.estimate ? (
+            <p className="mt-2 text-sm text-ink">
+              Average bill {rupees(job.estimate.total)}.{" "}
+              {job.estimate.km == null
+                ? `Repair ${rupees(job.estimate.repair)}. No mechanic is close enough to add travel.`
+                : `Repair ${rupees(job.estimate.repair)} plus ${rupees(job.estimate.travel)} for ${job.estimate.km} km.`}
+            </p>
+          ) : null}
           <p className="mt-1 text-sm text-muted">
             {job.address} · {job.when}
           </p>
