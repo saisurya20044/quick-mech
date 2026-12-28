@@ -91,14 +91,18 @@ function LoginPage() {
               <button
                 key={provider.providerId}
                 type="button"
-                className="w-full rounded-lg border border-line bg-card px-4 py-3 text-sm font-medium text-navy"
+                disabled={pending}
+                className="w-full rounded-lg border border-line bg-card px-4 py-3 text-sm font-medium text-navy disabled:opacity-60"
                 onClick={() => {
+                  setError("");
+                  setPending(true);
                   void signIn(provider.providerId, { callbackURL: "/account" }).catch((err: unknown) => {
                     setError(err instanceof Error ? err.message : "Sign-in failed.");
+                    setPending(false);
                   });
                 }}
               >
-                Continue with {provider.label}
+                {pending ? "Opening Google…" : `Continue with ${provider.label}`}
               </button>
             ))}
           </div>
