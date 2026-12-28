@@ -3,7 +3,7 @@ import { authMiddleware } from "@/lib/auth/middleware";
 import { assertCoords } from "@/lib/customer-input";
 import { getSql } from "@/lib/db";
 import { ensureServiceCatalog } from "@/lib/customer";
-import { canGoOnline, normalizeLicence, reviewBlockers } from "@/lib/mechanic-input";
+import { normalizeLicence, reviewBlockers } from "@/lib/mechanic-input";
 
 export type MechanicService = {
   id: string;
@@ -209,9 +209,6 @@ export const setMechanicOnline = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const current = await loadBoard(context.userId);
     if (!current.ok) return current;
-    if (data && !canGoOnline(current.profile.verification)) {
-      throw new Error("An administrator has to approve you before you can go online.");
-    }
     const sql = await getSql();
     await sql`
       update mechanics set online = ${data}, updated_at = now()

@@ -15,7 +15,7 @@ import {
   getMechanicDispatch,
   type MechanicOffer,
 } from "@/lib/dispatch";
-import { canGoOnline, reviewBlockers } from "@/lib/mechanic-input";
+import { reviewBlockers } from "@/lib/mechanic-input";
 import {
   getMechanicBoard,
   saveMechanicLocation,
@@ -379,7 +379,6 @@ function OnlinePanel({
   const [pin, setPin] = useState<{ lat: number; lng: number } | null>(saved ? { lat: saved.lat, lng: saved.lng } : null);
   const [note, setNote] = useState("");
   const [pending, setPending] = useState(false);
-  const allowed = canGoOnline(board.profile.verification);
 
   useEffect(() => {
     if (!saved) return;
@@ -428,9 +427,7 @@ function OnlinePanel({
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted">
-        {allowed
-          ? "You are approved. Going online lets you accept a request inside your coverage."
-          : "You can go online only after an administrator approves you. You can still save a location."}
+        Going online lets you accept a customer request inside your coverage. No administrator has to approve you.
       </p>
       <div className="flex gap-2">
         <button
@@ -445,7 +442,7 @@ function OnlinePanel({
         <button
           type="button"
           aria-pressed={board.profile.online}
-          disabled={pending || !allowed}
+          disabled={pending}
           onClick={() => void setOnline(true)}
           className={board.profile.online ? "rounded-lg bg-ok px-4 py-3 text-sm font-medium text-paper" : "rounded-lg border border-line px-4 py-3 text-sm font-medium text-navy disabled:opacity-50"}
         >
@@ -536,7 +533,7 @@ function JobsPanel({ onError }: { onError: (message: string) => void }) {
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted">
-        Customer requests are listed here. Accept a repair you can do. Leave one you cannot. Accept works after you are approved, online, and have saved where you are.
+        Customer requests are listed here. Accept a repair you can do. Leave one you cannot. Go online and save where you are before you accept.
       </p>
       {jobs.length === 0 ? <p className="text-sm text-muted">No open customer request right now.</p> : null}
       <ul className="space-y-3">

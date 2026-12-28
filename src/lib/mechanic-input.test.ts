@@ -21,11 +21,11 @@ test("review needs a licence", () => {
   assert.deepEqual(blockers, ["Enter the licence number."]);
 });
 
-test("only an approved mechanic can go online", () => {
+test("a mechanic can go online without an administrator", () => {
   assert.equal(canGoOnline("APPROVED"), true);
-  assert.equal(canGoOnline("PENDING"), false);
-  assert.equal(canGoOnline("NOT_SUBMITTED"), false);
-  assert.equal(canGoOnline("REJECTED"), false);
+  assert.equal(canGoOnline("PENDING"), true);
+  assert.equal(canGoOnline("NOT_SUBMITTED"), true);
+  assert.equal(canGoOnline("REJECTED"), true);
 });
 
 test("licence drops spaces", () => {

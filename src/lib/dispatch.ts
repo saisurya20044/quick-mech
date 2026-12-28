@@ -118,8 +118,7 @@ async function nearbyFor(booking: {
       order by recorded_at desc
       limit 1
     ) loc on true
-    where m.verification_status = 'APPROVED'
-      and m.online = true
+    where m.online = true
       and not exists (
         select 1 from bookings active
         where active.mechanic_id = m.id
@@ -351,8 +350,8 @@ export const acceptRequest = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const mechanic = await mechanicOf(context.userId);
     if (!mechanic) throw new Error("Only a mechanic can accept.");
-    if (mechanic.verification_status !== "APPROVED" || !mechanic.online) {
-      throw new Error("Go online after you are approved.");
+    if (!mechanic.online) {
+      throw new Error("Go online before you accept a request.");
     }
     if (mechanic.lat == null || mechanic.lng == null) throw new Error("Save a location first.");
     const sql = await getSql();
