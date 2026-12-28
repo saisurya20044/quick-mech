@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 
 export const fieldClass =
-  "mt-1 w-full rounded-lg border border-line bg-card px-3 py-3 text-sm text-ink";
+  "mt-1 w-full rounded-lg border border-line bg-card px-3 py-3 text-base text-ink";
 
 export function AuthFrame({
   title,
@@ -14,13 +14,13 @@ export function AuthFrame({
   children: ReactNode;
 }) {
   return (
-    <main className="min-h-screen bg-paper px-4 py-8 text-ink">
+    <main className="min-h-screen bg-paper px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-ink">
       <div className="mx-auto w-full max-w-md">
         <Link to="/" className="flex items-center gap-3">
           <img src="/icon.png" alt="" width={40} height={40} className="size-10 rounded-lg" />
           <span className="font-display text-2xl font-semibold text-navy">RoadResQ</span>
         </Link>
-        <h1 className="mt-6 font-display text-4xl font-semibold text-navy">{title}</h1>
+        <h1 className="mt-6 font-display text-3xl font-semibold text-navy sm:text-4xl">{title}</h1>
         <p className="mt-2 text-sm text-muted">{lede}</p>
         <div className="mt-6 space-y-4">{children}</div>
       </div>

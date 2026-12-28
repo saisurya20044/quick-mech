@@ -194,8 +194,8 @@ function Shell({ children, inbox = false }: { children: ReactNode; inbox?: boole
   return (
     <div className="min-h-screen bg-paper text-ink">
       <header className="border-b border-line">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
-          <Link to="/" className="font-display text-2xl font-semibold text-navy">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-3">
+          <Link to="/" className="font-display text-xl font-semibold text-navy">
             RoadResQ
           </Link>
           <div className="flex items-center gap-2">
@@ -207,7 +207,7 @@ function Shell({ children, inbox = false }: { children: ReactNode; inbox?: boole
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-3xl px-4 py-6">{children}</main>
+      <main className="mx-auto max-w-3xl px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">{children}</main>
     </div>
   );
 }

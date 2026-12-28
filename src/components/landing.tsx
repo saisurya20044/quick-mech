@@ -98,24 +98,24 @@ export function Landing() {
   return (
     <div className="min-h-screen bg-paper text-ink">
       <header className="sticky top-0 z-20 border-b border-line bg-paper/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <a href="#top" className="flex items-center gap-3">
-            <img src="/icon.png" alt="" width={40} height={40} className="size-10 rounded-lg" />
-            <div>
-              <p className="font-display text-xl font-semibold leading-none text-navy">RoadResQ</p>
-              <p className="text-sm text-muted">Help comes to the vehicle</p>
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
+          <a href="#top" className="flex min-w-0 items-center gap-2">
+            <img src="/icon.png" alt="" width={40} height={40} className="size-10 shrink-0 rounded-lg" />
+            <div className="min-w-0">
+              <p className="font-display text-lg font-semibold leading-none text-navy sm:text-xl">RoadResQ</p>
+              <p className="hidden text-sm text-muted sm:block">Help comes to the vehicle</p>
             </div>
           </a>
-          <nav className="flex items-center gap-2 text-sm font-medium">
+          <nav className="flex shrink-0 items-center gap-1 text-sm font-medium">
             {user ? (
               <UserButton />
             ) : (
-              <Link to="/login" className="rounded-lg px-3 py-2 text-navy">
+              <Link to="/login" className="rounded-lg px-2 py-2 text-navy sm:px-3">
                 Sign in
               </Link>
             )}
             {!isPending ? (
-              <Link to={helpTo} className="rounded-lg bg-orange px-4 py-2.5 text-paper">
+              <Link to={helpTo} className="rounded-lg bg-orange px-3 py-2.5 text-paper sm:px-4">
                 Get help
               </Link>
             ) : null}
@@ -125,33 +125,33 @@ export function Landing() {
 
       <main id="top">
         <section className="bg-navy text-paper">
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+          <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-8 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
             <div>
               <p className="text-sm font-medium uppercase tracking-wide text-orange">Bikes and cars</p>
-              <h1 className="mt-3 font-display text-5xl font-semibold leading-[1.05] sm:text-6xl">
+              <h1 className="mt-3 font-display text-4xl font-semibold leading-[1.08] sm:text-5xl lg:text-6xl">
                 Stuck on the road? A mechanic comes to you.
               </h1>
               <p className="mt-4 max-w-xl text-base text-paper/75">
                 Tell us the fault and the street. You see an average bill in rupees, then an approved mechanic accepts and you watch them on the map.
               </p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                {isPending ? <div className="h-12 w-40 animate-pulse rounded-lg bg-navy-soft" /> : null}
+              <div className="mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:flex-wrap">
+                {isPending ? <div className="h-12 w-full animate-pulse rounded-lg bg-navy-soft sm:w-40" /> : null}
                 {!isPending ? (
-                  <Link to={helpTo} className="rounded-lg bg-orange px-5 py-3.5 text-sm font-medium text-paper">
+                  <Link to={helpTo} className="rounded-lg bg-orange px-5 py-3.5 text-center text-base font-medium text-paper">
                     {user ? "Request help" : "Get help now"}
                   </Link>
                 ) : null}
                 {!isPending && !user ? (
-                  <Link to="/login" className="rounded-lg border border-paper/20 px-5 py-3.5 text-sm font-medium text-paper">
+                  <Link to="/login" className="rounded-lg border border-paper/20 px-5 py-3.5 text-center text-base font-medium text-paper">
                     I already have an account
                   </Link>
                 ) : null}
               </div>
             </div>
             <aside className="rescue-card rounded-2xl border border-white/10 p-4 text-paper sm:p-5">
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-xs font-semibold tracking-[0.14em] text-[#f97316]">A MECHANIC ON THE WAY</p>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-semibold tracking-wide">
+              <div className="flex items-start justify-between gap-2">
+                <p className="min-w-0 text-[0.7rem] font-semibold leading-snug tracking-wide text-[#f97316]">A MECHANIC ON THE WAY</p>
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-semibold tracking-wide">
                   <span className="live-dot size-1.5 rounded-full bg-emerald-400" />
                   LIVE
                 </span>
@@ -211,22 +211,23 @@ export function Landing() {
                 <li className="road-card flex items-start gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5" style={{ animationDelay: "120ms" }}>
                   <IndianRupee className="mt-1 size-4 shrink-0 text-[#f97316]" aria-hidden />
                   <span>
-                    <span className="block text-xl font-semibold leading-tight text-white">Est. ₹250</span>
+                    <span className="block text-base font-semibold leading-tight text-white sm:text-xl">Est. ₹250</span>
                     <span className="text-xs text-paper/50">Average bill</span>
                   </span>
                 </li>
                 <li className="road-card flex items-start gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5" style={{ animationDelay: "240ms" }}>
                   <BadgeCheck className="mt-0.5 size-3.5 shrink-0 text-paper/55" aria-hidden />
                   <span>
-                    <span className="block text-sm font-medium text-paper/90">Mechanic assigned</span>
+                    <span className="block text-sm font-medium leading-tight text-paper/90">Mechanic assigned</span>
                     <span className="text-xs text-paper/50">Approved, in range</span>
                   </span>
                 </li>
                 <li className="road-card flex items-start gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5" style={{ animationDelay: "360ms" }}>
                   <Navigation className="mt-1 size-4 shrink-0 text-[#f97316]" aria-hidden />
                   <span>
-                    <span className="block text-xl font-semibold leading-tight text-white">
-                      {live.km.toFixed(1)} km · {live.mins} min
+                    <span className="block text-base font-semibold leading-tight text-white sm:text-xl">
+                      {live.km.toFixed(1)} km
+                      <span className="mt-0.5 block text-sm font-medium text-paper/80">{live.mins} min</span>
                     </span>
                     <span className="text-xs text-paper/50">Coming to you</span>
                   </span>
@@ -246,7 +247,7 @@ export function Landing() {
         </section>
 
         <section className="mx-auto max-w-6xl px-4 pb-4 sm:px-6">
-          <h2 className="font-display text-3xl font-semibold text-navy">Four steps. Then you are moving again.</h2>
+          <h2 className="font-display text-2xl font-semibold text-navy sm:text-3xl">Four steps. Then you are moving again.</h2>
           <ol className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map(([n, title, body]) => (
               <li key={n} className="rounded-xl border border-line bg-card p-4">
@@ -260,7 +261,7 @@ export function Landing() {
 
         <section className="mx-auto mt-8 grid max-w-6xl gap-4 px-4 sm:px-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)]">
           <div className="rounded-2xl border border-line bg-card p-6">
-            <h2 className="font-display text-3xl font-semibold text-navy">Faults we send someone for</h2>
+            <h2 className="font-display text-2xl font-semibold text-navy sm:text-3xl">Faults we send someone for</h2>
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
               {repairs.map((group) => (
                 <div key={group.kind}>
@@ -278,12 +279,12 @@ export function Landing() {
           </div>
           <div className="flex flex-col justify-between rounded-2xl bg-navy p-6 text-paper">
             <div>
-              <h2 className="font-display text-3xl font-semibold">Need a mechanic now?</h2>
+              <h2 className="font-display text-2xl font-semibold sm:text-3xl">Need a mechanic now?</h2>
               <p className="mt-2 text-sm text-paper/75">
                 Create an account, add the vehicle once, and send the request from the street you are on.
               </p>
             </div>
-            <Link to={helpTo} className="mt-6 inline-block rounded-lg bg-orange px-5 py-3.5 text-center text-sm font-medium text-paper">
+            <Link to={helpTo} className="mt-6 block rounded-lg bg-orange px-5 py-3.5 text-center text-base font-medium text-paper">
               {user ? "Open your request" : "Create a free account"}
             </Link>
           </div>
@@ -295,7 +296,7 @@ export function Landing() {
               <h2 className="text-lg font-semibold text-navy">You repair bikes and cars?</h2>
               <p className="text-sm text-muted">Register the workshop. Jobs open after you are approved.</p>
             </div>
-            <Link to="/register" className="rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-navy">
+            <Link to="/register" className="w-full rounded-lg border border-line px-4 py-3 text-center text-sm font-medium text-navy sm:w-auto">
               Join as a mechanic
             </Link>
           </div>
@@ -303,7 +304,7 @@ export function Landing() {
       </main>
 
       <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-sm text-muted sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-sm text-muted sm:px-6">
           <p>RoadResQ · roadside help for 2 wheelers and 4 wheelers</p>
           <Link to="/plan" className="text-navy">
             Build notes
