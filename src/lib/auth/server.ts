@@ -92,14 +92,11 @@ export const authConfigured =
 // preview allowlist, which makes the OAuth `redirect_uri` the concrete preview URL
 // the broker's preview client accepts.
 const explicitBaseURL = env("BETTER_AUTH_URL");
-const PRODUCTION_ORIGINS = [
-  "https://quick-mech-theta.vercel.app",
-  "https://roadresq-theta.vercel.app",
+const PRODUCTION_HOSTS = [
+  "quick-mech-theta.vercel.app",
+  "roadresq-theta.vercel.app",
 ];
-const canonicalBaseURL =
-  explicitBaseURL?.includes("roadresq-theta.vercel.app")
-    ? "https://quick-mech-theta.vercel.app"
-    : explicitBaseURL;
+const PRODUCTION_ORIGINS = PRODUCTION_HOSTS.map((host) => `https://${host}`);
 // Explicit `string[]` (not a readonly tuple) — Better Auth's DynamicBaseURLConfig
 // requires a mutable `allowedHosts: string[]`.
 const previewAllowedHosts: string[] = [...PREVIEW_ALLOWED_HOSTS];
@@ -111,27 +108,25 @@ const LOCAL_DEV_ORIGINS: string[] = [
   "http://127.0.0.1:8080",
   "http://[::1]:8080",
 ];
-const baseURL = canonicalBaseURL ?? {
-  // Include loopback hosts so dynamic baseURL resolves for local email/password
-  // (not only the preview wildcard).
-  allowedHosts: [...previewAllowedHosts, "localhost", "127.0.0.1", "[::1]"],
-  // `auto` → trust both http:// and https:// expansions of allowedHosts
-  // (preview is https; local dev is http).
+// Derive the OAuth origin from the host the visitor is actually on. A fixed
+// BETTER_AUTH_URL of the old domain made Google return to a host that did not
+// have the state cookie, so sign-in died with a state mismatch.
+const baseURL = {
+  allowedHosts: [...previewAllowedHosts, ...PRODUCTION_HOSTS, "localhost", "127.0.0.1", "[::1]"],
   protocol: "auto" as const,
-  fallback: "http://localhost:8080",
+  fallback: explicitBaseURL?.includes("quick-mech-theta.vercel.app")
+    ? explicitBaseURL
+    : "https://quick-mech-theta.vercel.app",
 };
 
 // Origins Better Auth accepts on credentialed POSTs (sign-up/sign-in, etc.).
 // Missing entries here surface as FORBIDDEN "Invalid origin".
-const trustedOrigins: string[] = canonicalBaseURL
-  ? [canonicalBaseURL, ...PRODUCTION_ORIGINS, ...LOCAL_DEV_ORIGINS]
-  : [
-      // Host wildcards (matched against Origin's host)
-      ...previewAllowedHosts,
-      // Full-origin wildcards (matched against Origin)
-      ...previewAllowedHosts.flatMap((host) => [`https://${host}`, `http://${host}`]),
-      ...LOCAL_DEV_ORIGINS,
-    ];
+const trustedOrigins: string[] = [
+  ...PRODUCTION_ORIGINS,
+  ...previewAllowedHosts,
+  ...previewAllowedHosts.flatMap((host) => [`https://${host}`, `http://${host}`]),
+  ...LOCAL_DEV_ORIGINS,
+];
 
 const databaseUrl = env("DATABASE_URL");
 
