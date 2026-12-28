@@ -27,6 +27,7 @@ export type CustomerService = {
   durationMin: number;
   priceMin: number;
   priceMax: number;
+  kind: "TWO_WHEELER" | "FOUR_WHEELER";
 };
 
 export type CustomerBooking = {
@@ -107,6 +108,26 @@ function cleanBooking(input: BookingInput): BookingInput {
   };
 }
 
+export async function ensureServiceCatalog(sql: Awaited<ReturnType<typeof getSql>>) {
+  await sql`alter table service_categories add column if not exists kind text not null default 'TWO_WHEELER'`;
+  await sql`
+    insert into service_categories
+      (id, name, description, duration_min, price_min, price_max, sort_order, kind)
+    values
+      ('car-not-starting', 'Car will not start', 'The engine will not turn over or starts and dies.', 45, 400, 1500, 11, 'FOUR_WHEELER'),
+      ('car-battery', 'Car battery', 'A flat battery or a jump-start.', 30, 300, 1200, 12, 'FOUR_WHEELER'),
+      ('car-tyre', 'Car tyre', 'A flat tyre or a puncture at the roadside.', 30, 250, 900, 13, 'FOUR_WHEELER'),
+      ('car-brakes', 'Car brakes', 'Soft pedal, grinding, or a brake that will not hold.', 40, 400, 1800, 14, 'FOUR_WHEELER'),
+      ('car-engine', 'Car engine', 'Noise, overheating, smoke, or lost power.', 50, 500, 2500, 15, 'FOUR_WHEELER'),
+      ('car-fuel', 'Car fuel', 'Empty tank, no fuel delivery, or a leak.', 30, 250, 1000, 16, 'FOUR_WHEELER'),
+      ('car-electrical', 'Car electrical', 'Lights, horn, wiring, or a charging fault.', 40, 300, 1500, 17, 'FOUR_WHEELER'),
+      ('car-ac', 'Car cooling', 'Overheating or the cooling system has failed.', 40, 400, 2000, 18, 'FOUR_WHEELER'),
+      ('car-gear', 'Car gearbox', 'It will not go into gear or slips out of gear.', 45, 500, 2500, 19, 'FOUR_WHEELER'),
+      ('car-general', 'Other car fault', 'Anything else that can be tried on the spot.', 40, 300, 1500, 20, 'FOUR_WHEELER')
+    on conflict (id) do nothing
+  `;
+}
+
 async function customerId(userId: string): Promise<string | null> {
   const sql = await getSql();
   const rows = await sql<{ id: string }>`
@@ -120,6 +141,7 @@ async function customerId(userId: string): Promise<string | null> {
 
 async function loadBoard(userId: string): Promise<CustomerBoard | CustomerDenied> {
   const sql = await getSql();
+  await ensureServiceCatalog(sql);
   const people = await sql<{ id: string; full_name: string; email: string; mobile: string }>`
     select c.id, c.full_name, u.email, u.mobile
     from customers c
@@ -149,8 +171,9 @@ async function loadBoard(userId: string): Promise<CustomerBoard | CustomerDenied
     duration_min: number;
     price_min: number;
     price_max: number;
+    kind: "TWO_WHEELER" | "FOUR_WHEELER";
   }>`
-    select id, name, description, duration_min, price_min, price_max
+    select id, name, description, duration_min, price_min, price_max, kind
     from service_categories
     where active = true
     order by sort_order
@@ -195,6 +218,7 @@ async function loadBoard(userId: string): Promise<CustomerBoard | CustomerDenied
       durationMin: Number(row.duration_min),
       priceMin: Number(row.price_min),
       priceMax: Number(row.price_max),
+      kind: row.kind === "FOUR_WHEELER" ? "FOUR_WHEELER" : "TWO_WHEELER",
     })),
     bookings: bookings.map((row) => ({
       reference: row.reference,
@@ -303,14 +327,16 @@ export const createBooking = createServerFn({ method: "POST" })
     const id = await customerId(context.userId);
     if (!id) return { ok: false as const, reason: "role" as const, reference: null };
     const sql = await getSql();
-    const vehicle = await sql<{ id: string }>`
-      select id from vehicles where id = ${data.vehicleId} and customer_id = ${id}
+    await ensureServiceCatalog(sql);
+    const vehicle = await sql<{ id: string; type: string }>`
+      select id, type from vehicles where id = ${data.vehicleId} and customer_id = ${id}
     `;
     if (!vehicle[0]) throw new Error("Choose one of your vehicles.");
+    const kind = vehicle[0].type === "FOUR_WHEELER" ? "FOUR_WHEELER" : "TWO_WHEELER";
     const service = await sql<{ id: string }>`
-      select id from service_categories where id = ${data.serviceId} and active = true
+      select id from service_categories where id = ${data.serviceId} and active = true and kind = ${kind}
     `;
-    if (!service[0]) throw new Error("That repair is not available.");
+    if (!service[0]) throw new Error("That repair does not match this vehicle.");
     const created = await sql<{ reference: string }>`
       insert into bookings (
         public_ref, customer_id, vehicle_id, service_id, problem_text, photo_url, lat, lng, address, expires_at

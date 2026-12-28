@@ -311,7 +311,9 @@ function SetupForm({
                 }
               >
                 <span className="font-semibold">{service.name}</span>
-                <span className="mt-1 block text-sm opacity-80">{service.description}</span>
+                <span className="mt-1 block text-sm opacity-80">
+                  {service.kind === "FOUR_WHEELER" ? "4 wheeler" : "2 wheeler"} · {service.description}
+                </span>
               </button>
             );
           })}

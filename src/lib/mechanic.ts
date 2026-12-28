@@ -2,12 +2,14 @@ import { createServerFn } from "@tanstack/react-start";
 import { authMiddleware } from "@/lib/auth/middleware";
 import { assertCoords } from "@/lib/customer-input";
 import { getSql } from "@/lib/db";
+import { ensureServiceCatalog } from "@/lib/customer";
 import { canGoOnline, normalizeLicence, reviewBlockers } from "@/lib/mechanic-input";
 
 export type MechanicService = {
   id: string;
   name: string;
   description: string;
+  kind: "TWO_WHEELER" | "FOUR_WHEELER";
 };
 
 export type MechanicBoard = {
@@ -78,6 +80,7 @@ function cleanSetup(input: SetupInput): SetupInput {
 
 async function loadBoard(userId: string): Promise<MechanicBoard | MechanicDenied> {
   const sql = await getSql();
+  await ensureServiceCatalog(sql);
   const rows = await sql<{
     id: string;
     verification_status: MechanicBoard["profile"]["verification"];
@@ -101,8 +104,8 @@ async function loadBoard(userId: string): Promise<MechanicBoard | MechanicDenied
   const row = rows[0];
   if (!row || !STATUSES.includes(row.verification_status)) return { ok: false, reason: "role" };
 
-  const services = await sql<{ id: string; name: string; description: string }>`
-    select id, name, description from service_categories where active = true order by sort_order
+  const services = await sql<{ id: string; name: string; description: string; kind: string }>`
+    select id, name, description, kind from service_categories where active = true order by sort_order
   `;
   const chosen = await sql<{ service_id: string }>`
     select service_id from mechanic_services where mechanic_id = ${row.id}
@@ -132,7 +135,12 @@ async function loadBoard(userId: string): Promise<MechanicBoard | MechanicDenied
       serviceIds: chosen.map((item) => item.service_id),
       location: place ? { lat: Number(place.lat), lng: Number(place.lng), when: place.when } : null,
     },
-    services: services.map((item) => ({ id: item.id, name: item.name, description: item.description })),
+    services: services.map((item) => ({
+      id: item.id,
+      name: item.name,
+      description: item.description,
+      kind: item.kind === "FOUR_WHEELER" ? "FOUR_WHEELER" : "TWO_WHEELER",
+    })),
   };
 }
 

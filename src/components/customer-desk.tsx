@@ -79,10 +79,77 @@ const PROBLEM_OPTIONS: Record<string, string[]> = {
     "It is still rideable, but something is wrong.",
     "I need a check before I ride further.",
   ],
+  "car-not-starting": [
+    "The car will not start.",
+    "It starts, then dies.",
+    "The starter only clicks.",
+    "The key turns and nothing happens.",
+  ],
+  "car-battery": [
+    "The battery is completely flat.",
+    "I need a jump-start.",
+    "The lights are dim and it will not start.",
+    "The battery dies after a short drive.",
+  ],
+  "car-tyre": [
+    "The front tyre is flat.",
+    "A rear tyre is flat.",
+    "It is a slow puncture.",
+    "More than one tyre is down.",
+  ],
+  "car-brakes": [
+    "The brake pedal is soft.",
+    "The brakes are grinding.",
+    "The car pulls to one side when I brake.",
+    "The handbrake will not hold.",
+  ],
+  "car-engine": [
+    "The engine is knocking.",
+    "The engine is overheating.",
+    "There is smoke from the engine.",
+    "It lost power and will not rev.",
+  ],
+  "car-fuel": [
+    "I have run out of fuel.",
+    "Fuel is not reaching the engine.",
+    "Petrol is leaking.",
+    "It coughs and dies under load.",
+  ],
+  "car-electrical": [
+    "The lights do not work.",
+    "The horn does not work.",
+    "A warning light stays on.",
+    "The car will not lock or unlock.",
+  ],
+  "car-ac": [
+    "The temperature gauge is in the red.",
+    "Coolant is leaking.",
+    "The radiator fan is not running.",
+    "Steam is coming from the bonnet.",
+  ],
+  "car-gear": [
+    "It will not go into gear.",
+    "It slips out of gear.",
+    "The clutch pedal stays on the floor.",
+    "There is a grinding noise when I change gear.",
+  ],
+  "car-general": [
+    "There is a strange noise while driving.",
+    "The car will not move.",
+    "It is still driveable, but something is wrong.",
+    "I need a check before I drive further.",
+  ],
 };
 
 function problemsFor(serviceId: string) {
   return PROBLEM_OPTIONS[serviceId] ?? PROBLEM_OPTIONS.general;
+}
+
+function servicesFor(board: CustomerBoard, vehicleId: string) {
+  const vehicle = board.vehicles.find((item) => item.id === vehicleId) ?? board.vehicles[0];
+  const kind = vehicle?.type === "FOUR_WHEELER" ? "FOUR_WHEELER" : "TWO_WHEELER";
+  const list = board.services.filter((service) => service.kind === kind);
+  return list.length > 0 ? list : board.services;
 }
 
 type Tab = "request" | "vehicles" | "requests" | "profile";
@@ -283,8 +350,9 @@ function RequestForm({
   onVehicles: () => void;
 }) {
   const [vehicleId, setVehicleId] = useState(board.vehicles[0]?.id ?? "");
-  const [serviceId, setServiceId] = useState(board.services[0]?.id ?? "");
-  const [problem, setProblem] = useState(problemsFor(board.services[0]?.id ?? "")[0]);
+  const offered = servicesFor(board, vehicleId);
+  const [serviceId, setServiceId] = useState(offered[0]?.id ?? "");
+  const [problem, setProblem] = useState(problemsFor(offered[0]?.id ?? "")[0]);
   const [street, setStreet] = useState("");
   const [landmark, setLandmark] = useState("");
   const [pin, setPin] = useState<{ lat: number; lng: number } | null>(null);
@@ -377,10 +445,32 @@ function RequestForm({
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
+      <label className="block text-sm font-medium text-navy">
+        Vehicle
+        <select
+          className={fieldClass}
+          value={vehicleId}
+          onChange={(event) => {
+            const nextId = event.target.value;
+            const nextService = servicesFor(board, nextId)[0];
+            setVehicleId(nextId);
+            if (nextService) {
+              setServiceId(nextService.id);
+              setProblem(problemsFor(nextService.id)[0]);
+            }
+          }}
+        >
+          {board.vehicles.map((vehicle) => (
+            <option key={vehicle.id} value={vehicle.id}>
+              {vehicleName(vehicle)} · {vehicle.type === "FOUR_WHEELER" ? "4 wheeler" : "2 wheeler"}
+            </option>
+          ))}
+        </select>
+      </label>
       <fieldset>
         <legend className="text-sm font-medium text-navy">What failed</legend>
         <div className="mt-2 space-y-2">
-          {board.services.map((service) => (
+          {offered.map((service) => (
             <label
               key={service.id}
               className={
@@ -407,16 +497,6 @@ function RequestForm({
           ))}
         </div>
       </fieldset>
-      <label className="block text-sm font-medium text-navy">
-        Vehicle
-        <select className={fieldClass} value={vehicleId} onChange={(event) => setVehicleId(event.target.value)}>
-          {board.vehicles.map((vehicle) => (
-            <option key={vehicle.id} value={vehicle.id}>
-              {vehicleName(vehicle)} · {vehicle.registration}
-            </option>
-          ))}
-        </select>
-      </label>
       <fieldset>
         <legend className="text-sm font-medium text-navy">What happened</legend>
         <div className="mt-2 grid gap-2">
