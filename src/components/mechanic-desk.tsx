@@ -86,7 +86,7 @@ export function MechanicDesk() {
   if (!user) {
     return (
       <Shell>
-        <h1 className="font-display text-4xl font-semibold text-navy">Workshop</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight text-black">Workshop</h1>
         <p className="mt-2 text-sm text-muted">Sign in as a mechanic to set up your profile.</p>
         <Link to="/login" className="mt-6 inline-block rounded-lg bg-blue px-4 py-3 text-sm font-medium text-paper">
           Sign in
@@ -98,7 +98,7 @@ export function MechanicDesk() {
   if (denied) {
     return (
       <Shell>
-        <h1 className="font-display text-4xl font-semibold text-navy">Mechanics only</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight text-black">Mechanics only</h1>
         <p className="mt-2 max-w-md text-sm text-muted">This desk is for people who repair bikes.</p>
         <Link to="/customer" className="mt-6 inline-block rounded-lg bg-blue px-4 py-3 text-sm font-medium text-paper">
           Request help
@@ -110,7 +110,7 @@ export function MechanicDesk() {
   if (status === "error" || !board) {
     return (
       <Shell>
-        <h1 className="font-display text-4xl font-semibold text-navy">Could not open the workshop</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight text-black">Could not open the workshop</h1>
         <p className="mt-2 text-sm text-bad">{error}</p>
       </Shell>
     );
@@ -118,7 +118,7 @@ export function MechanicDesk() {
 
   return (
     <Shell inbox>
-      <h1 className="font-display text-4xl font-semibold text-navy">Workshop</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight text-black">Workshop</h1>
       <p className="mt-1 text-sm text-muted">
         {board.profile.name}. An open request goes to the first approved mechanic who accepts it.
       </p>
@@ -141,8 +141,8 @@ export function MechanicDesk() {
             }}
             className={
               tab === id
-                ? "shrink-0 rounded-lg bg-navy px-4 py-3 text-sm font-medium text-paper"
-                : "shrink-0 rounded-lg px-4 py-3 text-sm font-medium text-navy hover:bg-card"
+                ? "shrink-0 rounded-full bg-black px-4 py-2.5 text-sm font-semibold text-white"
+                : "shrink-0 rounded-full border border-line bg-white px-4 py-2.5 text-sm font-semibold text-black"
             }
           >
             {label}
@@ -192,8 +192,8 @@ export function MechanicDesk() {
 
 function Shell({ children, inbox = false }: { children: ReactNode; inbox?: boolean }) {
   return (
-    <div className="min-h-screen bg-paper text-ink">
-      <header className="border-b border-line">
+    <div className="min-h-screen bg-[#f6f7fb] text-ink">
+      <header className="sticky top-0 z-20 border-b border-line bg-white">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-3">
           <Link to="/" className="flex items-center gap-2 text-xl font-extrabold tracking-tight">
             <img src="/icon.png" alt="" width={32} height={32} className="size-8 rounded-lg" />

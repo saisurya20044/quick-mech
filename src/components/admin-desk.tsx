@@ -48,8 +48,8 @@ export function AdminDesk() {
   }
 
   return (
-    <div className="min-h-screen bg-paper text-ink">
-      <header className="border-b border-line">
+    <div className="min-h-screen bg-[#f6f7fb] text-ink">
+      <header className="sticky top-0 z-20 border-b border-line bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <Link to="/" className="flex items-center gap-2 text-xl font-extrabold tracking-tight">
             <img src="/icon.png" alt="" width={28} height={28} className="size-7 rounded-lg" />
@@ -67,7 +67,7 @@ export function AdminDesk() {
         </div>
       </header>
       <main className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6">
-        <h1 className="font-display text-4xl font-semibold text-navy">Administrator</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight text-black">Administrator</h1>
         {error ? <p className="text-sm text-bad">{error}</p> : null}
         {!board && !error ? <div className="h-24 animate-pulse rounded-xl bg-line" /> : null}
         {board && !board.ok ? (

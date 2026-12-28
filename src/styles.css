@@ -8,17 +8,17 @@
 
 @theme {
   --font-sans: "Outfit", system-ui, sans-serif;
-  --font-display: "Fraunces", Georgia, serif;
+  --font-display: "Outfit", system-ui, sans-serif;
 
-  --color-navy: #0b1f3a;
-  --color-navy-soft: #163056;
-  --color-blue: #1d4ed8;
-  --color-orange: #e85d04;
-  --color-paper: #f4f1ea;
-  --color-card: #fffcf7;
-  --color-ink: #1c1917;
-  --color-muted: #5e6670;
-  --color-line: #e3dcd0;
+  --color-navy: #111111;
+  --color-navy-soft: #1f2937;
+  --color-blue: #3d8bff;
+  --color-orange: #f5c400;
+  --color-paper: #f6f7fb;
+  --color-card: #ffffff;
+  --color-ink: #111111;
+  --color-muted: #6b7280;
+  --color-line: #e6e8ee;
   --color-ok: #1f7a4d;
   --color-ok-soft: #e5f4ec;
   --color-warn: #a16207;

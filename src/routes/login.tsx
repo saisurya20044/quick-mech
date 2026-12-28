@@ -80,7 +80,7 @@ function LoginPage() {
             <button
               type="submit"
               disabled={pending}
-              className="w-full rounded-lg bg-blue px-4 py-3 text-sm font-medium text-paper disabled:opacity-60"
+              className="w-full rounded-full bg-[#3d8bff] px-4 py-3.5 text-base font-semibold text-white disabled:opacity-60"
             >
               {pending ? "Signing in…" : "Sign in"}
             </button>

@@ -206,7 +206,7 @@ export function CustomerDesk() {
   if (!user) {
     return (
       <Shell>
-        <h1 className="font-display text-3xl font-semibold text-navy sm:text-4xl">Request help</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight text-black">Request help</h1>
         <p className="mt-2 text-sm text-muted">Sign in as a rider to save a vehicle and open a request.</p>
         <Link to="/login" className="mt-6 inline-block rounded-lg bg-blue px-4 py-3 text-sm font-medium text-paper">
           Sign in
@@ -218,7 +218,7 @@ export function CustomerDesk() {
   if (denied) {
     return (
       <Shell>
-        <h1 className="font-display text-3xl font-semibold text-navy">Riders only</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight text-black">Riders only</h1>
         <p className="mt-2 max-w-md text-sm text-muted">This desk is for people who need a repair.</p>
         <Link to="/mechanic" className="mt-6 inline-block rounded-lg bg-navy px-4 py-3 text-sm font-medium text-paper">
           Open the workshop
@@ -230,7 +230,7 @@ export function CustomerDesk() {
   if (status === "error" || !board) {
     return (
       <Shell>
-        <h1 className="font-display text-3xl font-semibold text-navy">Could not open the desk</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight text-black">Could not open the desk</h1>
         <p className="mt-2 text-sm text-bad">{error}</p>
       </Shell>
     );
@@ -240,13 +240,13 @@ export function CustomerDesk() {
     <Shell inbox>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-3xl font-semibold text-navy sm:text-4xl">Request help</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight text-black">Request help</h1>
           <p className="mt-1 max-w-md text-sm text-muted">
             {board.profile.fullName}, pick the fault and the street. You will see an average bill before it goes out.
           </p>
         </div>
       </div>
-      <div className="sticky top-0 z-10 -mx-4 mt-4 flex gap-2 overflow-x-auto bg-paper px-4 py-2">
+      <div className="sticky top-0 z-10 -mx-4 mt-4 flex gap-2 overflow-x-auto bg-[#f6f7fb] px-4 py-2">
         {(
           [
             ["request", "New request"],
@@ -265,8 +265,8 @@ export function CustomerDesk() {
             }}
             className={
               tab === id
-                ? "shrink-0 rounded-lg bg-navy px-4 py-3 text-sm font-medium text-paper"
-                : "shrink-0 rounded-lg px-4 py-3 text-sm font-medium text-navy hover:bg-card"
+                ? "shrink-0 rounded-full bg-black px-4 py-2.5 text-sm font-semibold text-white"
+                : "shrink-0 rounded-full border border-line bg-white px-4 py-2.5 text-sm font-semibold text-black"
             }
           >
             {label}
@@ -318,8 +318,8 @@ export function CustomerDesk() {
 
 function Shell({ children, inbox = false }: { children: ReactNode; inbox?: boolean }) {
   return (
-    <div className="min-h-screen bg-paper text-ink">
-      <header className="border-b border-line">
+    <div className="min-h-screen bg-[#f6f7fb] text-ink">
+      <header className="sticky top-0 z-20 border-b border-line bg-white">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-3">
           <Link to="/" className="flex min-w-0 items-center gap-2 text-xl font-extrabold tracking-tight">
             <img src="/icon.png" alt="" width={32} height={32} className="size-8 shrink-0 rounded-lg" />
@@ -471,7 +471,7 @@ function RequestForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
+    <form onSubmit={onSubmit} className="space-y-4 rounded-3xl border border-line bg-white p-4 sm:p-5">
       <label className="block text-sm font-medium text-navy">
         Vehicle
         <select
@@ -544,15 +544,15 @@ function RequestForm({
         </div>
       </fieldset>
       {quote ? (
-        <p className="rounded-2xl bg-navy p-5 text-paper">
-          <span className="text-xs font-medium uppercase tracking-wide text-orange">Average bill</span>
-          <span className="mt-1 block font-display text-4xl font-semibold">{rupees(quote.total)}</span>
-          <span className="mt-2 block text-sm text-paper/75">
+        <p className="rounded-3xl bg-black p-5 text-white">
+          <span className="text-xs font-semibold uppercase tracking-wide text-[#f5c400]">Average bill</span>
+          <span className="mt-1 block text-4xl font-extrabold tracking-tight">{rupees(quote.total)}</span>
+          <span className="mt-2 block text-sm text-white/75">
             {quote.km == null
               ? `Repair ${rupees(quote.repair)} for this fault. Travel is ₹${quote.perKm} per km once a mechanic is in range.`
               : `Repair ${rupees(quote.repair)} for this fault, plus ${rupees(quote.travel)} for ${quote.km} km at ₹${quote.perKm} per km.`}
           </span>
-          <span className="mt-2 block text-sm text-paper/60">An average, not the final bill. The mechanic sets that after the repair.</span>
+          <span className="mt-2 block text-sm text-white/60">An average, not the final bill. The mechanic sets that after the repair.</span>
         </p>
       ) : null}
       <label className="block text-sm font-medium text-navy">
@@ -650,7 +650,7 @@ function RequestForm({
           }}
         />
       </label>
-      <button type="submit" disabled={pending} className="w-full rounded-lg bg-blue px-4 py-3.5 text-base font-medium text-paper disabled:opacity-60">
+      <button type="submit" disabled={pending} className="w-full rounded-full bg-[#3d8bff] px-4 py-3.5 text-base font-semibold text-white disabled:opacity-60">
         {pending ? "Sending…" : "Open request"}
       </button>
     </form>
@@ -811,7 +811,7 @@ function VehicleForm({
           <input className={fieldClass} value={registration} onChange={(event) => setRegistration(event.target.value)} placeholder="MH12AB1234" required />
         </label>
         <div className="flex gap-2">
-          <button type="submit" disabled={pending} className="w-full rounded-lg bg-blue px-4 py-3.5 text-base font-medium text-paper disabled:opacity-60 sm:w-auto">
+          <button type="submit" disabled={pending} className="w-full rounded-full bg-[#3d8bff] px-4 py-3.5 text-base font-semibold text-white disabled:opacity-60 sm:w-auto">
             {pending ? "Saving…" : editing ? "Save changes" : "Save vehicle"}
           </button>
           {editing ? (
@@ -957,7 +957,7 @@ function ProfileForm({
         Email
         <input className={fieldClass} value={board.profile.email} disabled />
       </label>
-      <button type="submit" disabled={pending} className="w-full rounded-lg bg-blue px-4 py-3.5 text-base font-medium text-paper disabled:opacity-60">
+      <button type="submit" disabled={pending} className="w-full rounded-full bg-[#3d8bff] px-4 py-3.5 text-base font-semibold text-white disabled:opacity-60">
         {pending ? "Saving…" : "Save profile"}
       </button>
     </form>

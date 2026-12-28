@@ -43,7 +43,7 @@ function AccountPage() {
   if (!user) {
     return (
       <AuthFrame title="Account" lede="Sign in to see your role.">
-        <Link to="/login" className="block rounded-lg bg-blue px-4 py-3 text-center text-sm font-medium text-paper">
+        <Link to="/login" className="block rounded-full bg-[#3d8bff] px-4 py-3 text-center text-sm font-semibold text-white">
           Sign in
         </Link>
       </AuthFrame>
@@ -71,7 +71,7 @@ function AccountPage() {
         />
       ) : null}
       {desk?.profile ? (
-        <section className="space-y-3 rounded-xl border border-line bg-card p-4">
+        <section className="space-y-3 rounded-3xl border border-line bg-white p-4">
           <h2 className="text-lg font-semibold text-navy">{desk.profile.fullName || "Profile"}</h2>
           <dl className="space-y-2 text-sm">
             <Row label="Role" value={roleName} />
@@ -85,17 +85,17 @@ function AccountPage() {
         </section>
       ) : null}
       {desk?.customer === "allowed" ? (
-        <Link to="/customer" className="block rounded-lg bg-blue px-4 py-3 text-center text-sm font-medium text-paper">
+        <Link to="/customer" className="block rounded-full bg-black px-4 py-3 text-center text-sm font-semibold text-white">
           Open rider desk
         </Link>
       ) : null}
       {desk?.mechanic === "allowed" ? (
-        <Link to="/mechanic" className="block rounded-lg bg-blue px-4 py-3 text-center text-sm font-medium text-paper">
+        <Link to="/mechanic" className="block rounded-full bg-black px-4 py-3 text-center text-sm font-semibold text-white">
           Open workshop
         </Link>
       ) : null}
       {desk?.admin === "allowed" ? (
-        <Link to="/admin" className="block rounded-lg bg-blue px-4 py-3 text-center text-sm font-medium text-paper">
+        <Link to="/admin" className="block rounded-full bg-black px-4 py-3 text-center text-sm font-semibold text-white">
           Open admin desk
         </Link>
       ) : null}
@@ -178,8 +178,8 @@ function FinishProfile({ onSaved }: { onSaved: (desk: AccountDesk) => void }) {
             type="button"
             className={
               role === value
-                ? "rounded-lg bg-navy px-3 py-3 text-sm font-medium text-paper"
-                : "rounded-lg border border-line bg-card px-3 py-3 text-sm font-medium text-navy"
+                ? "rounded-full bg-black px-3 py-3 text-sm font-semibold text-white"
+                : "rounded-full border border-line bg-white px-3 py-3 text-sm font-semibold text-black"
             }
             onClick={() => setRole(value)}
           >
@@ -188,7 +188,7 @@ function FinishProfile({ onSaved }: { onSaved: (desk: AccountDesk) => void }) {
         ))}
       </div>
       {error ? <p className="rounded-lg bg-bad-soft px-3 py-2 text-sm text-bad">{error}</p> : null}
-      <button type="submit" disabled={pending} className="w-full rounded-lg bg-blue px-4 py-3 text-sm font-medium text-paper disabled:opacity-60">
+      <button type="submit" disabled={pending} className="w-full rounded-full bg-[#3d8bff] px-4 py-3.5 text-base font-semibold text-white disabled:opacity-60">
         {pending ? "Saving…" : "Save profile"}
       </button>
     </form>
