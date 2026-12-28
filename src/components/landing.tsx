@@ -235,10 +235,10 @@ export function Landing() {
             <div className="w-full lg:-mr-16">
               <img
                 src="/hero-mech.jpg"
-                alt="A mechanic arriving on a motorcycle"
+                alt="A mechanic repairing a motorcycle at the roadside"
                 width={640}
                 height={640}
-                className="ml-auto aspect-square w-full max-w-md rounded-full object-cover object-[center_22%] sm:max-w-lg lg:max-w-[32rem]"
+                className="ml-auto aspect-square w-full max-w-md rounded-full object-cover object-center sm:max-w-lg lg:max-w-[32rem]"
               />
             </div>
           </div>
