@@ -16,9 +16,9 @@ test("a complete profile has nothing blocking review", () => {
   assert.deepEqual(reviewBlockers(ready), []);
 });
 
-test("review needs a repair and a licence", () => {
+test("review needs a licence", () => {
   const blockers = reviewBlockers({ ...ready, licence: "ab", serviceCount: 0 });
-  assert.equal(blockers.length, 2);
+  assert.deepEqual(blockers, ["Enter the licence number."]);
 });
 
 test("only an approved mechanic can go online", () => {

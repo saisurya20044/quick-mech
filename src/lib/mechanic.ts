@@ -41,7 +41,6 @@ type SetupInput = {
   visitCharge: number;
   radiusKm: number;
   licence: string;
-  serviceIds: string[];
 };
 
 const STATUSES = ["NOT_SUBMITTED", "PENDING", "APPROVED", "REJECTED"] as const;
@@ -51,7 +50,6 @@ function cleanSetup(input: SetupInput): SetupInput {
   const mobile = input.mobile.replace(/[\s-]/g, "");
   const workshop = input.workshop.trim().replace(/\s+/g, " ");
   const licence = normalizeLicence(input.licence);
-  const serviceIds = [...new Set(input.serviceIds.map((id) => id.trim()).filter(Boolean))];
   if (name.length < 2 || name.length > 80) throw new Error("Enter your name.");
   if (!/^\+?[0-9]{10,15}$/.test(mobile)) throw new Error("Enter a valid mobile number.");
   if (workshop.length < 2 || workshop.length > 80) throw new Error("Enter a workshop name, or Independent.");
@@ -65,7 +63,6 @@ function cleanSetup(input: SetupInput): SetupInput {
     throw new Error("Coverage must be 1 to 50 km.");
   }
   if (licence.length > 20) throw new Error("That licence number is too long.");
-  if (serviceIds.length > 10) throw new Error("Choose up to ten repairs.");
   return {
     name,
     mobile,
@@ -74,7 +71,6 @@ function cleanSetup(input: SetupInput): SetupInput {
     visitCharge: input.visitCharge,
     radiusKm: input.radiusKm,
     licence,
-    serviceIds,
   };
 }
 
@@ -159,8 +155,6 @@ export const saveMechanicSetup = createServerFn({ method: "POST" })
       select id from users where mobile = ${data.mobile} and id <> ${context.userId} limit 1
     `;
     if (taken.length > 0) throw new Error("That mobile number is already registered.");
-    const known = new Set(current.services.map((item) => item.id));
-    if (data.serviceIds.some((id) => !known.has(id))) throw new Error("One of those repairs is not offered.");
 
     const mechanic = await sql<{ id: string }>`
       select id from mechanics where user_id = ${context.userId}
@@ -177,12 +171,6 @@ export const saveMechanicSetup = createServerFn({ method: "POST" })
     `;
     await sql`update users set mobile = ${data.mobile}, updated_at = now() where id = ${context.userId}`;
     await sql`update "user" set name = ${data.name}, "updatedAt" = now() where id = ${context.userId}`;
-    await sql`delete from mechanic_services where mechanic_id = ${mechanicId}`;
-    for (const serviceId of data.serviceIds) {
-      await sql`
-        insert into mechanic_services (mechanic_id, service_id) values (${mechanicId}, ${serviceId})
-      `;
-    }
     return loadBoard(context.userId);
   });
 

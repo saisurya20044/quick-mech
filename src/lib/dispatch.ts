@@ -32,7 +32,7 @@ export type MechanicOffer = {
   service: string;
   problem: string;
   address: string;
-  distanceKm: number;
+  distanceKm: number | null;
   mine: boolean;
   next: string | null;
   customer: { name: string; mobile: string } | null;
@@ -112,7 +112,6 @@ async function nearbyFor(booking: {
     from mechanics m
     join users u on u.id = m.user_id
     join "user" bu on bu.id = m.user_id
-    join mechanic_services ms on ms.mechanic_id = m.id and ms.service_id = ${booking.service_id}
     join lateral (
       select lat, lng from mechanic_locations
       where mechanic_id = m.id
@@ -284,9 +283,6 @@ export const cancelRequest = createServerFn({ method: "POST" })
 async function mechanicOffers(userId: string): Promise<MechanicOffer[] | null> {
   const mechanic = await mechanicOf(userId);
   if (!mechanic) return null;
-  if (mechanic.verification_status !== "APPROVED" || !mechanic.online || mechanic.lat == null || mechanic.lng == null) {
-    return [];
-  }
   const sql = await getSql();
   const rows = await sql<{
     reference: string;
@@ -310,10 +306,6 @@ async function mechanicOffers(userId: string): Promise<MechanicOffer[] | null> {
       b.status = 'PENDING'
       and b.mechanic_id is null
       and (b.expires_at is null or b.expires_at > now())
-      and exists (
-        select 1 from mechanic_services ms
-        where ms.mechanic_id = ${mechanic.id} and ms.service_id = b.service_id
-      )
       and not exists (
         select 1 from booking_declines d
         where d.booking_id = b.id and d.mechanic_id = ${mechanic.id}
@@ -324,14 +316,17 @@ async function mechanicOffers(userId: string): Promise<MechanicOffer[] | null> {
     )
     order by b.created_at desc
   `;
+  const hasPlace = mechanic.lat != null && mechanic.lng != null;
   return rows
     .map((row) => {
       const mine = row.mechanic_id === mechanic.id;
-      const km = distanceKm(mechanic.lat as number, mechanic.lng as number, Number(row.lat), Number(row.lng));
+      const km = hasPlace
+        ? distanceKm(mechanic.lat as number, mechanic.lng as number, Number(row.lat), Number(row.lng))
+        : null;
       return { row, mine, km };
     })
-    .filter((item) => item.mine || item.km <= Number(mechanic.coverage_radius_km))
     .filter((item) => item.mine || item.row.status === "PENDING")
+    .filter((item) => item.mine || item.km == null || item.km <= Number(mechanic.coverage_radius_km))
     .slice(0, 20)
     .map(({ row, mine, km }) => ({
       reference: row.reference,
@@ -339,7 +334,7 @@ async function mechanicOffers(userId: string): Promise<MechanicOffer[] | null> {
       service: row.service,
       problem: row.problem,
       address: row.address,
-      distanceKm: Math.round(km * 10) / 10,
+      distanceKm: km == null ? null : Math.round(km * 10) / 10,
       mine,
       next: mine ? nextStatus(row.status) : null,
       customer: mine && row.status !== "PENDING" ? { name: row.customer_name, mobile: row.customer_mobile } : null,
@@ -373,10 +368,6 @@ export const acceptRequest = createServerFn({ method: "POST" })
         and b.status = 'PENDING'
         and b.mechanic_id is null
         and (b.expires_at is null or b.expires_at > now())
-        and exists (
-          select 1 from mechanic_services ms
-          where ms.mechanic_id = ${mechanic.id} and ms.service_id = b.service_id
-        )
         and not exists (
           select 1 from booking_declines d
           where d.booking_id = b.id and d.mechanic_id = ${mechanic.id}

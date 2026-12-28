@@ -23,7 +23,6 @@ export function reviewBlockers(draft: MechanicDraft): string[] {
   }
   const licence = draft.licence.toUpperCase().replace(/[^A-Z0-9-]/g, "");
   if (licence.length < 5 || licence.length > 20) blockers.push("Enter the licence number.");
-  if (draft.serviceCount < 1) blockers.push("Choose at least one repair.");
   return blockers;
 }
 

@@ -36,7 +36,7 @@ const STATUS_LABEL: Record<MechanicBoard["profile"]["verification"], string> = {
 
 export function MechanicDesk() {
   const { user, isPending } = useCurrentUserState();
-  const [tab, setTab] = useState<Tab>("setup");
+  const [tab, setTab] = useState<Tab>("jobs");
   const [board, setBoard] = useState<MechanicBoard | null>(null);
   const [denied, setDenied] = useState(false);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -118,17 +118,17 @@ export function MechanicDesk() {
 
   return (
     <Shell inbox>
-      <h1 className="text-3xl font-extrabold tracking-tight text-black">Workshop</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight text-black">Requests</h1>
       <p className="mt-1 text-sm text-muted">
-        {board.profile.name}. An open request goes to the first approved mechanic who accepts it.
+        {board.profile.name}, these are open customer requests. Accept one you can repair. Leave the ones you cannot.
       </p>
       <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
         {(
           [
-            ["setup", "Setup"],
-            ["review", "Review"],
+            ["jobs", "Requests"],
             ["online", "Online"],
-            ["jobs", "Jobs"],
+            ["setup", "Workshop"],
+            ["review", "Review"],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -231,12 +231,7 @@ function SetupForm({
   const [visitCharge, setVisitCharge] = useState(String(board.profile.visitCharge));
   const [radiusKm, setRadiusKm] = useState(String(board.profile.radiusKm));
   const [licence, setLicence] = useState(board.profile.licence);
-  const [serviceIds, setServiceIds] = useState<string[]>(board.profile.serviceIds);
   const [pending, setPending] = useState(false);
-
-  function toggle(id: string) {
-    setServiceIds((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]));
-  }
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -251,7 +246,6 @@ function SetupForm({
           visitCharge: Number(visitCharge),
           radiusKm: Number(radiusKm),
           licence,
-          serviceIds,
         },
       });
       if (!next.ok) onError("Only a mechanic can save this.");
@@ -296,33 +290,7 @@ function SetupForm({
         Licence number
         <input className={fieldClass} value={licence} onChange={(event) => setLicence(event.target.value)} />
       </label>
-      <fieldset>
-        <legend className="text-sm font-medium text-navy">Repairs you can do</legend>
-        <div className="mt-2 space-y-2">
-          {board.services.map((service) => {
-            const on = serviceIds.includes(service.id);
-            return (
-              <button
-                key={service.id}
-                type="button"
-                aria-pressed={on}
-                onClick={() => toggle(service.id)}
-                className={
-                  on
-                    ? "block w-full rounded-xl bg-navy p-4 text-left text-paper"
-                    : "block w-full rounded-xl border border-line bg-card p-4 text-left"
-                }
-              >
-                <span className="font-semibold">{service.name}</span>
-                <span className="mt-1 block text-sm opacity-80">
-                  {service.kind === "FOUR_WHEELER" ? "4 wheeler" : "2 wheeler"} · {service.description}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </fieldset>
-      <button type="submit" disabled={pending} className="rounded-lg bg-blue px-4 py-3 text-sm font-medium text-paper disabled:opacity-60">
+      <button type="submit" disabled={pending} className="w-full rounded-full bg-[#3d8bff] px-4 py-3.5 text-base font-semibold text-white disabled:opacity-60">
         {pending ? "Saving…" : "Save setup"}
       </button>
     </form>
@@ -346,7 +314,7 @@ function ReviewPanel({
     visitCharge: board.profile.visitCharge,
     radiusKm: board.profile.radiusKm,
     licence: board.profile.licence,
-    serviceCount: board.profile.serviceIds.length,
+    serviceCount: 1,
   });
   const status = board.profile.verification;
   const tone =
@@ -361,7 +329,6 @@ function ReviewPanel({
         <Row label="Visit charge" value={`₹${board.profile.visitCharge}`} />
         <Row label="Coverage" value={`${board.profile.radiusKm} km`} />
         <Row label="Licence" value={board.profile.licence || "—"} />
-        <Row label="Repairs" value={String(board.profile.serviceIds.length)} />
       </dl>
       {blockers.length > 0 ? (
         <ul className="space-y-1 text-sm text-bad">
@@ -569,13 +536,9 @@ function JobsPanel({ onError }: { onError: (message: string) => void }) {
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted">
-        Open requests are inside your coverage. Accepting locks the job to you. Passing leaves it for someone else.
+        Customer requests are listed here. Accept a repair you can do. Leave one you cannot. Accept works after you are approved, online, and have saved where you are.
       </p>
-      {jobs.length === 0 ? (
-        <p className="text-sm text-muted">
-          No open request in range. You must be approved, online, and have a saved location.
-        </p>
-      ) : null}
+      {jobs.length === 0 ? <p className="text-sm text-muted">No open customer request right now.</p> : null}
       <ul className="space-y-3">
         {jobs.map((job) => (
           <li key={job.reference} className="rounded-xl border border-line bg-card p-4">
@@ -587,7 +550,8 @@ function JobsPanel({ onError }: { onError: (message: string) => void }) {
             <p className="mt-1 text-sm">{job.service}</p>
             <p className="mt-1 text-sm text-ink">{job.problem}</p>
             <p className="mt-1 text-sm text-muted">
-              {job.address} · {job.distanceKm} km
+              {job.address}
+              {job.distanceKm == null ? "" : ` · ${job.distanceKm} km`}
             </p>
             {job.customer ? (
               <p className="mt-2 text-sm text-ink">
@@ -600,7 +564,7 @@ function JobsPanel({ onError }: { onError: (message: string) => void }) {
                   <button
                     type="button"
                     disabled={pending === job.reference}
-                    className="rounded-lg bg-blue px-3 py-2 text-sm font-medium text-paper"
+                    className="rounded-full bg-[#3d8bff] px-4 py-2.5 text-sm font-semibold text-white"
                     onClick={() => run(job.reference, (reference) => acceptRequest({ data: reference }))}
                   >
                     Accept
@@ -611,7 +575,7 @@ function JobsPanel({ onError }: { onError: (message: string) => void }) {
                     className="rounded-lg border border-line px-3 py-2 text-sm font-medium text-navy"
                     onClick={() => run(job.reference, (reference) => declineRequest({ data: reference }))}
                   >
-                    Pass
+                    Not this one
                   </button>
                 </>
               ) : null}
