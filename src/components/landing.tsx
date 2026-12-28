@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { BadgeCheck, IndianRupee, Navigation, Wrench } from "lucide-react";
 import { UserButton } from "@/lib/auth/gates";
@@ -38,8 +39,39 @@ function Marker() {
   );
 }
 
+function useRescueProgress() {
+  const [live, setLive] = useState({ km: 4, mins: 8 });
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setLive({ km: 0.5, mins: 1 });
+      return;
+    }
+    const start = performance.now();
+    let frame = 0;
+    let kmLabel = "4.0";
+    let minLabel = "8";
+    const tick = (now: number) => {
+      const progress = Math.min(1, ((now - start) % 9000) / 9000 / 0.72);
+      const km = (4 - 3.5 * progress).toFixed(1);
+      const mins = String(Math.max(1, Math.round(8 - 7 * progress)));
+      if (km !== kmLabel || mins !== minLabel) {
+        kmLabel = km;
+        minLabel = mins;
+        setLive({ km: Number(km), mins: Number(mins) });
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  return live;
+}
+
 export function Landing() {
   const { user, isPending } = useCurrentUserState();
+  const live = useRescueProgress();
   const helpTo = user ? "/customer" : "/register";
 
   return (
@@ -95,14 +127,17 @@ export function Landing() {
                 ) : null}
               </div>
             </div>
-            <aside className="rounded-2xl bg-navy-soft p-4 sm:p-5">
-              <p className="text-xs font-medium uppercase tracking-wide text-orange">A mechanic on the way</p>
+            <aside className="rescue-card rounded-2xl border border-white/10 p-4 text-paper sm:p-5">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-xs font-semibold tracking-[0.14em] text-[#f97316]">A MECHANIC ON THE WAY</p>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-semibold tracking-wide">
+                  <span className="live-dot size-1.5 rounded-full bg-emerald-400" />
+                  LIVE
+                </span>
+              </div>
               <div className="relative mt-3">
-                <svg viewBox="0 0 360 200" className="w-full" role="img" aria-label="A glowing marker moves along the street toward a stopped vehicle.">
+                <svg viewBox="0 0 360 200" className="w-full" role="img" aria-label={`Mechanic ${live.km.toFixed(1)} kilometres away, about ${live.mins} minutes.`}>
                   <defs>
-                    <pattern id="hero-streets" width="28" height="28" patternUnits="userSpaceOnUse">
-                      <path d="M28 0 H0 V28" fill="none" stroke="#f4f1ea" strokeOpacity="0.09" strokeWidth="1" />
-                    </pattern>
                     <filter id="hero-glow" x="-40%" y="-40%" width="180%" height="180%">
                       <feGaussianBlur stdDeviation="3.5" result="blur" />
                       <feMerge>
@@ -111,8 +146,6 @@ export function Landing() {
                       </feMerge>
                     </filter>
                   </defs>
-                  <rect width="360" height="200" fill="url(#hero-streets)" />
-                  <path d="M0 48 H360 M0 104 H360 M0 156 H360 M72 0 V200 M168 0 V200 M264 0 V200" fill="none" stroke="#f4f1ea" strokeOpacity="0.06" strokeWidth="10" />
                   <path
                     d="M36 158 C 100 158, 140 128, 176 112 S 250 64, 300 72"
                     fill="none"
@@ -126,19 +159,14 @@ export function Landing() {
                     pathLength="100"
                     d="M36 158 C 100 158, 140 128, 176 112 S 250 64, 300 72"
                     fill="none"
-                    stroke="#e85d04"
+                    stroke="#f97316"
                     strokeWidth="5"
                     strokeLinecap="round"
                     filter="url(#hero-glow)"
                   />
-                  <path
-                    id="rescue-route"
-                    d="M36 158 C 100 158, 140 128, 176 112 S 250 64, 300 72"
-                    fill="none"
-                    stroke="none"
-                  />
-                  <circle className="road-pulse" cx="300" cy="72" r="16" fill="none" stroke="#e85d04" strokeWidth="2" />
-                  <path d="M300 58c-7 0-12 5-12 12 0 9 12 20 12 20s12-11 12-20c0-7-5-12-12-12z" fill="#e85d04" />
+                  <path id="rescue-route" d="M36 158 C 100 158, 140 128, 176 112 S 250 64, 300 72" fill="none" />
+                  <circle className="road-pulse" cx="300" cy="72" r="16" fill="none" stroke="#f97316" strokeWidth="2" />
+                  <path d="M300 58c-7 0-12 5-12 12 0 9 12 20 12 20s12-11 12-20c0-7-5-12-12-12z" fill="#f97316" />
                   <circle cx="300" cy="70" r="3.5" fill="#fffaf4" />
                   <g className="road-move">
                     <animateMotion dur="9s" repeatCount="indefinite" rotate="auto" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear">
@@ -152,26 +180,36 @@ export function Landing() {
                 </svg>
               </div>
               <ul className="mt-3 grid grid-cols-2 gap-2">
-                {[
-                  { title: "Flat tyre", detail: "The fault", icon: Wrench, lead: false },
-                  { title: "Est. ₹250", detail: "Average bill", icon: IndianRupee, lead: true },
-                  { title: "Mechanic assigned", detail: "Approved, in range", icon: BadgeCheck, lead: false },
-                  { title: "4 km away", detail: "Coming to you", icon: Navigation, lead: true },
-                ].map((card, index) => (
-                  <li
-                    key={card.title}
-                    className="road-card flex items-start gap-2 rounded-lg bg-navy/70 px-3 py-2"
-                    style={{ animationDelay: `${index * 120}ms`, border: "1px solid rgba(255,255,255,0.1)" }}
-                  >
-                    <card.icon className={card.lead ? "mt-1 size-4 shrink-0 text-orange" : "mt-0.5 size-3.5 shrink-0 text-paper/55"} aria-hidden />
-                    <span>
-                      <span className={card.lead ? "block text-lg font-semibold leading-tight text-paper" : "block text-sm font-medium text-paper/85"}>
-                        {card.title}
-                      </span>
-                      <span className="text-xs text-paper/50">{card.detail}</span>
+                <li className="road-card flex items-start gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5">
+                  <Wrench className="mt-0.5 size-3.5 shrink-0 text-paper/55" aria-hidden />
+                  <span>
+                    <span className="block text-sm font-medium text-paper/90">Flat tyre</span>
+                    <span className="text-xs text-paper/50">The fault</span>
+                  </span>
+                </li>
+                <li className="road-card flex items-start gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5" style={{ animationDelay: "120ms" }}>
+                  <IndianRupee className="mt-1 size-4 shrink-0 text-[#f97316]" aria-hidden />
+                  <span>
+                    <span className="block text-xl font-semibold leading-tight text-white">Est. ₹250</span>
+                    <span className="text-xs text-paper/50">Average bill</span>
+                  </span>
+                </li>
+                <li className="road-card flex items-start gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5" style={{ animationDelay: "240ms" }}>
+                  <BadgeCheck className="mt-0.5 size-3.5 shrink-0 text-paper/55" aria-hidden />
+                  <span>
+                    <span className="block text-sm font-medium text-paper/90">Mechanic assigned</span>
+                    <span className="text-xs text-paper/50">Approved, in range</span>
+                  </span>
+                </li>
+                <li className="road-card flex items-start gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5" style={{ animationDelay: "360ms" }}>
+                  <Navigation className="mt-1 size-4 shrink-0 text-[#f97316]" aria-hidden />
+                  <span>
+                    <span className="block text-xl font-semibold leading-tight text-white">
+                      {live.km.toFixed(1)} km · {live.mins} min
                     </span>
-                  </li>
-                ))}
+                    <span className="text-xs text-paper/50">Coming to you</span>
+                  </span>
+                </li>
               </ul>
             </aside>
           </div>
