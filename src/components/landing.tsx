@@ -291,14 +291,28 @@ export function Landing() {
         </section>
 
         <section className="mx-auto mt-4 max-w-6xl px-4 pb-12 sm:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-card px-5 py-4">
-            <div>
-              <h2 className="text-lg font-semibold text-navy">You repair bikes and cars?</h2>
-              <p className="text-sm text-muted">Register the workshop. Jobs open after you are approved.</p>
+          <div className="mechanic-join relative overflow-hidden rounded-2xl border border-white/10 bg-[#0f172a] p-5 text-paper sm:p-6">
+            <div className="mechanic-join-shine" aria-hidden />
+            <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <span className="mechanic-join-mark grid size-12 shrink-0 place-items-center rounded-xl bg-[#f97316] text-white">
+                  <Wrench className="size-6" aria-hidden />
+                </span>
+                <div>
+                  <p className="text-xs font-semibold tracking-wide text-[#f97316]">For workshops</p>
+                  <h2 className="mt-1 font-display text-2xl font-semibold">Join as a mechanic</h2>
+                  <p className="mt-1 max-w-md text-sm text-paper/70">
+                    Get approved, go online, and take jobs that stop inside your area.
+                  </p>
+                </div>
+              </div>
+              <Link
+                to="/register"
+                className="block rounded-lg bg-[#f97316] px-5 py-3.5 text-center text-base font-medium text-white sm:shrink-0"
+              >
+                Start the workshop
+              </Link>
             </div>
-            <Link to="/register" className="w-full rounded-lg border border-line px-4 py-3 text-center text-sm font-medium text-navy sm:w-auto">
-              Join as a mechanic
-            </Link>
           </div>
         </section>
       </main>

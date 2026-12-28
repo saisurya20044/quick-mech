@@ -108,6 +108,40 @@
   }
 }
 
+.mechanic-join-shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 32%, rgba(249, 115, 22, 0.22) 50%, transparent 68%);
+  transform: translateX(-130%);
+  animation: mechanic-shine 4.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.mechanic-join-mark {
+  animation: mechanic-bob 3s ease-in-out infinite;
+}
+
+@keyframes mechanic-shine {
+  0%,
+  58% {
+    transform: translateX(-130%);
+  }
+  82%,
+  100% {
+    transform: translateX(130%);
+  }
+}
+
+@keyframes mechanic-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
 .live-dot {
   box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
   animation: live-ping 1.6s ease-out infinite;
