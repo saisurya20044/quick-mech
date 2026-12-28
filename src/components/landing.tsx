@@ -1,14 +1,24 @@
 import { Link } from "@tanstack/react-router";
-import { Bike } from "lucide-react";
+import { Bike, Car } from "lucide-react";
 import { UserButton } from "@/lib/auth/gates";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
-import { services } from "@/data/phase1";
 
 const steps = [
-  ["1", "Describe the fault", "Pick the bike, the category, and where it stopped."],
+  ["1", "Describe the fault", "Pick the vehicle, the category, and where it stopped."],
   ["2", "A mechanic accepts", "Only an approved mechanic inside their own radius can take it."],
   ["3", "Watch the pin", "Their latest position stays on the job while they are coming."],
   ["4", "Pay, then rate", "Cash or UPI waits until they confirm it. One review after that."],
+];
+
+const repairs: { kind: string; items: string[] }[] = [
+  {
+    kind: "2 wheeler",
+    items: ["Will not start", "Battery", "Puncture", "Chain", "Brakes", "Clutch", "Engine", "Fuel", "Electrical"],
+  },
+  {
+    kind: "4 wheeler",
+    items: ["Will not start", "Battery", "Tyre", "Brakes", "Engine", "Fuel", "Electrical", "Cooling", "Gearbox"],
+  },
 ];
 
 export function Landing() {
@@ -19,12 +29,13 @@ export function Landing() {
       <header className="border-b border-line">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
-            <span className="flex size-10 items-center justify-center rounded-lg bg-navy text-paper">
-              <Bike className="size-5" aria-hidden />
+            <span className="flex h-10 items-center gap-1 rounded-lg bg-navy px-2 text-paper">
+              <Bike className="size-4" aria-hidden />
+              <Car className="size-4" aria-hidden />
             </span>
             <div>
               <p className="font-display text-xl font-semibold leading-none text-navy">RoadResQ</p>
-              <p className="text-sm text-muted">Roadside help for bikes and scooters</p>
+              <p className="text-sm text-muted">Roadside help for bikes and cars</p>
             </div>
           </div>
           <nav className="flex flex-wrap items-center gap-2 text-sm font-medium">
@@ -45,7 +56,7 @@ export function Landing() {
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
         <div className="grid items-end gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
           <div>
-            <p className="text-sm font-medium uppercase tracking-wide text-orange">Two-wheelers only</p>
+            <p className="text-sm font-medium uppercase tracking-wide text-orange">2 wheelers and 4 wheelers</p>
             <h1 className="mt-2 font-display text-5xl font-semibold text-navy sm:text-6xl">
               The engine died. Help is the next approved mechanic in range.
             </h1>
@@ -105,14 +116,14 @@ export function Landing() {
           <div className="rounded-xl border border-line bg-card p-5">
             <h2 className="font-display text-3xl font-semibold text-navy">If you ride</h2>
             <p className="mt-2 text-sm text-muted">
-              Register as a rider, add the bike, and open a request. You see the mechanic’s mobile only after they accept.
+              Register as a rider, add the vehicle, and open a request. You see the mechanic’s mobile only after they accept.
             </p>
             <Link to="/register" className="mt-4 inline-block text-sm font-medium text-blue">
               Start as a rider
             </Link>
           </div>
           <div className="rounded-xl border border-line bg-card p-5">
-            <h2 className="font-display text-3xl font-semibold text-navy">If you fix bikes</h2>
+            <h2 className="font-display text-3xl font-semibold text-navy">If you repair vehicles</h2>
             <p className="mt-2 text-sm text-muted">
               Register as a mechanic, submit the workshop, and wait for approval. Going online shares a location. Accepting locks the job to you.
             </p>
@@ -124,13 +135,20 @@ export function Landing() {
 
         <section className="mt-12">
           <h2 className="font-display text-3xl font-semibold text-navy">What a request can be</h2>
-          <ul className="mt-4 flex flex-wrap gap-2">
-            {services.map((service) => (
-              <li key={service} className="rounded-lg border border-line bg-card px-3 py-2 text-sm text-navy">
-                {service}
-              </li>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            {repairs.map((group) => (
+              <div key={group.kind}>
+                <h3 className="text-sm font-medium text-navy">{group.kind}</h3>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {group.items.map((service) => (
+                    <li key={service} className="rounded-lg border border-line bg-card px-3 py-2 text-sm text-navy">
+                      {service}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
-          </ul>
+          </div>
           <p className="mt-3 text-sm text-muted">Ranges on the request form are not a quote. The bill is set when the repair is finished.</p>
         </section>
       </main>

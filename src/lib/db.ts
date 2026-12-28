@@ -93,6 +93,7 @@ function createNeonSql(): Promise<Sql> {
     types.setTypeParser(OID_INT8, Number);
     types.setTypeParser(OID_DATE, identity);
     types.setTypeParser(OID_INTERVAL, identity);
+    if (!databaseUrl) throw new Error("DATABASE_URL is not set.");
     const pool = new Pool({
       connectionString: databaseUrl,
       ssl: /localhost|127\.0\.0\.1/.test(databaseUrl) ? undefined : { rejectUnauthorized: false },
