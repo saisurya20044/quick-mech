@@ -29,12 +29,18 @@ const repairs: { kind: string; items: string[] }[] = [
   },
 ];
 
-function Marker() {
+function Bike() {
   return (
     <g>
-      <circle r="14" fill="#e85d04" opacity="0.28" />
-      <circle r="6.5" fill="#e85d04" />
-      <path d="M9 0 L-3 -5.5 L-0.5 0 L-3 5.5 Z" fill="#fffaf4" />
+      <ellipse cx="1" cy="6" rx="18" ry="7" fill="#f97316" opacity="0.28" />
+      <circle cx="-12" cy="5" r="6" fill="#0f172a" stroke="#fffaf4" strokeWidth="1.7" />
+      <circle className="bike-spin" cx="-12" cy="5" r="3.2" fill="none" stroke="#f97316" strokeWidth="1.3" strokeDasharray="2.2 2.4" />
+      <circle cx="13" cy="5" r="6" fill="#0f172a" stroke="#fffaf4" strokeWidth="1.7" />
+      <circle className="bike-spin" cx="13" cy="5" r="3.2" fill="none" stroke="#f97316" strokeWidth="1.3" strokeDasharray="2.2 2.4" />
+      <path d="M-12 5 L-2 -1 H8 L13 5" fill="none" stroke="#fffaf4" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" />
+      <path d="M-1 -1 L4 -7 H9" fill="none" stroke="#fffaf4" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M0 -2 h7 l1.5 3 H1.5 Z" fill="#f97316" />
+      <circle cx="2.5" cy="-8" r="2.3" fill="#fffaf4" />
     </g>
   );
 }
@@ -172,10 +178,10 @@ export function Landing() {
                     <animateMotion dur="9s" repeatCount="indefinite" rotate="auto" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear">
                       <mpath href="#rescue-route" />
                     </animateMotion>
-                    <Marker />
+                    <Bike />
                   </g>
                   <g className="road-still" transform="translate(286 74)">
-                    <Marker />
+                    <Bike />
                   </g>
                 </svg>
               </div>
