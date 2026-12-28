@@ -1,0 +1,28 @@
+import type { ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
+
+export const fieldClass =
+  "mt-1 w-full rounded-lg border border-line bg-card px-3 py-3 text-sm text-ink";
+
+export function AuthFrame({
+  title,
+  lede,
+  children,
+}: {
+  title: string;
+  lede: string;
+  children: ReactNode;
+}) {
+  return (
+    <main className="min-h-screen bg-paper px-4 py-8 text-ink">
+      <div className="mx-auto w-full max-w-md">
+        <Link to="/" className="font-display text-2xl font-semibold text-navy">
+          RoadResQ
+        </Link>
+        <h1 className="mt-6 font-display text-4xl font-semibold text-navy">{title}</h1>
+        <p className="mt-2 text-sm text-muted">{lede}</p>
+        <div className="mt-6 space-y-4">{children}</div>
+      </div>
+    </main>
+  );
+}

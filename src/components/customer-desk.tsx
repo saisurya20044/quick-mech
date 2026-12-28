@@ -1,0 +1,737 @@
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
+import {
+  createBooking,
+  deleteVehicle,
+  getCustomerBoard,
+  saveVehicle,
+  updateCustomerProfile,
+  type CustomerBoard,
+  type CustomerVehicle,
+} from "@/lib/customer";
+import { UserButton } from "@/lib/auth/gates";
+import { useCurrentUserState } from "@/lib/auth/use-current-user";
+import { fieldClass } from "@/components/auth-frame";
+import { FollowUpPanel } from "@/components/follow-up";
+import { Inbox } from "@/components/inbox";
+import { JobRail } from "@/components/job-rail";
+import { cancelRequest, getCustomerDispatch, type CustomerJob } from "@/lib/dispatch";
+import { deletePlace, getPlaces, savePlace, type SavedPlace } from "@/lib/places";
+
+type Tab = "request" | "vehicles" | "requests" | "profile";
+
+export function CustomerDesk() {
+  const { user, isPending } = useCurrentUserState();
+  const [tab, setTab] = useState<Tab>("request");
+  const [board, setBoard] = useState<CustomerBoard | null>(null);
+  const [denied, setDenied] = useState(false);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [error, setError] = useState("");
+  const [banner, setBanner] = useState("");
+
+  useEffect(() => {
+    if (isPending || !user) return;
+    let cancelled = false;
+    getCustomerBoard()
+      .then((data) => {
+        if (cancelled) return;
+        if (!data.ok) {
+          setDenied(true);
+          setStatus("ready");
+          return;
+        }
+        setBoard(data);
+        setStatus("ready");
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        setError(err instanceof Error ? err.message : "Could not load your bikes.");
+        setStatus("error");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isPending, user]);
+
+  function apply(next: CustomerBoard | { ok: false }) {
+    if (!next.ok) {
+      setDenied(true);
+      return;
+    }
+    setBoard(next);
+  }
+
+  if (isPending || (user && status === "loading")) {
+    return (
+      <Shell>
+        <div className="h-48 animate-pulse rounded-xl bg-line" aria-busy="true" />
+      </Shell>
+    );
+  }
+
+  if (!user) {
+    return (
+      <Shell>
+        <h1 className="font-display text-4xl font-semibold text-navy">Request help</h1>
+        <p className="mt-2 text-sm text-muted">Sign in as a rider to save a bike and open a request.</p>
+        <Link to="/login" className="mt-6 inline-block rounded-lg bg-blue px-4 py-3 text-sm font-medium text-paper">
+          Sign in
+        </Link>
+      </Shell>
+    );
+  }
+
+  if (denied) {
+    return (
+      <Shell>
+        <h1 className="font-display text-4xl font-semibold text-navy">Riders only</h1>
+        <p className="mt-2 max-w-md text-sm text-muted">This desk is for people who need a repair.</p>
+        <Link to="/mechanic" className="mt-6 inline-block rounded-lg bg-navy px-4 py-3 text-sm font-medium text-paper">
+          Open the workshop
+        </Link>
+      </Shell>
+    );
+  }
+
+  if (status === "error" || !board) {
+    return (
+      <Shell>
+        <h1 className="font-display text-4xl font-semibold text-navy">Could not open the desk</h1>
+        <p className="mt-2 text-sm text-bad">{error}</p>
+      </Shell>
+    );
+  }
+
+  return (
+    <Shell inbox>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-4xl font-semibold text-navy">Request help</h1>
+          <p className="mt-1 text-sm text-muted">
+            {board.profile.fullName}. A request stays pending until a mechanic can accept it.
+          </p>
+        </div>
+      </div>
+      <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+        {(
+          [
+            ["request", "New request"],
+            ["vehicles", "Bikes"],
+            ["requests", "My requests"],
+            ["profile", "Profile"],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={tab === id}
+            onClick={() => {
+              setTab(id);
+              setError("");
+            }}
+            className={
+              tab === id
+                ? "shrink-0 rounded-lg bg-navy px-4 py-3 text-sm font-medium text-paper"
+                : "shrink-0 rounded-lg px-4 py-3 text-sm font-medium text-navy hover:bg-card"
+            }
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {banner ? <p className="mt-4 rounded-lg bg-ok-soft px-3 py-3 text-sm text-ink">{banner}</p> : null}
+      {error ? <p className="mt-4 rounded-lg bg-bad-soft px-3 py-3 text-sm text-bad">{error}</p> : null}
+      <div className="mt-4">
+        {tab === "request" ? (
+          <RequestForm
+            board={board}
+            onDone={(next, reference) => {
+              apply(next);
+              setBanner(`Request ${reference} is pending. No mechanic is assigned yet.`);
+              setTab("requests");
+              setError("");
+            }}
+            onError={setError}
+            onVehicles={() => setTab("vehicles")}
+          />
+        ) : null}
+        {tab === "vehicles" ? (
+          <VehicleForm
+            vehicles={board.vehicles}
+            onSaved={(next) => {
+              apply(next);
+              setError("");
+            }}
+            onError={setError}
+          />
+        ) : null}
+        {tab === "requests" ? <RequestList /> : null}
+        {tab === "profile" ? (
+          <ProfileForm
+            board={board}
+            onSaved={(next) => {
+              apply(next);
+              setBanner("Profile saved.");
+              setError("");
+            }}
+            onError={setError}
+          />
+        ) : null}
+      </div>
+    </Shell>
+  );
+}
+
+function Shell({ children, inbox = false }: { children: ReactNode; inbox?: boolean }) {
+  return (
+    <div className="min-h-screen bg-paper text-ink">
+      <header className="border-b border-line">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
+          <Link to="/" className="font-display text-2xl font-semibold text-navy">
+            RoadResQ
+          </Link>
+          <div className="flex items-center gap-2">
+            {inbox ? <Inbox /> : null}
+            <Link to="/account" className="text-sm font-medium text-navy">
+              Account
+            </Link>
+            <UserButton />
+          </div>
+        </div>
+      </header>
+      <main className="mx-auto max-w-3xl px-4 py-6">{children}</main>
+    </div>
+  );
+}
+
+function RequestForm({
+  board,
+  onDone,
+  onError,
+  onVehicles,
+}: {
+  board: CustomerBoard;
+  onDone: (board: CustomerBoard, reference: string) => void;
+  onError: (message: string) => void;
+  onVehicles: () => void;
+}) {
+  const [vehicleId, setVehicleId] = useState(board.vehicles[0]?.id ?? "");
+  const [serviceId, setServiceId] = useState(board.services[0]?.id ?? "");
+  const [problem, setProblem] = useState("");
+  const [address, setAddress] = useState("");
+  const [lat, setLat] = useState("");
+  const [lng, setLng] = useState("");
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [locNote, setLocNote] = useState("");
+  const [pending, setPending] = useState(false);
+  const [places, setPlaces] = useState<SavedPlace[]>([]);
+  const [placeLabel, setPlaceLabel] = useState<"HOME" | "WORK" | "OTHER">("HOME");
+
+  useEffect(() => {
+    let cancelled = false;
+    getPlaces()
+      .then((next) => {
+        if (!cancelled) setPlaces(next);
+      })
+      .catch(() => {
+        if (!cancelled) setPlaces([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (board.vehicles.length === 0) {
+    return (
+      <section className="rounded-xl border border-line bg-card p-5">
+        <h2 className="text-lg font-semibold text-navy">Add a bike first</h2>
+        <p className="mt-1 text-sm text-muted">A request needs the motorcycle or scooter that is stuck.</p>
+        <button type="button" onClick={onVehicles} className="mt-4 rounded-lg bg-blue px-4 py-3 text-sm font-medium text-paper">
+          Add a bike
+        </button>
+      </section>
+    );
+  }
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    setPending(true);
+    onError("");
+    try {
+      const next = await createBooking({
+        data: {
+          vehicleId,
+          serviceId,
+          problem,
+          address,
+          lat: Number(lat),
+          lng: Number(lng),
+          photo,
+        },
+      });
+      if (!next.ok || !next.reference) {
+        onError("Only a rider can open a request.");
+        setPending(false);
+        return;
+      }
+      const { reference, ...board } = next;
+      onDone(board, reference);
+    } catch (err: unknown) {
+      onError(err instanceof Error ? err.message : "Could not open the request.");
+      setPending(false);
+    }
+  }
+
+  function useHere() {
+    setLocNote("");
+    if (!navigator.geolocation) {
+      setLocNote("This browser has no location service. Type the coordinates.");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLat(pos.coords.latitude.toFixed(5));
+        setLng(pos.coords.longitude.toFixed(5));
+        setLocNote("Coordinates filled from this device. Still type the street or landmark.");
+      },
+      () => setLocNote("Location was blocked. Type the address and coordinates."),
+      { enableHighAccuracy: true, timeout: 8000 },
+    );
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="space-y-4">
+      <fieldset>
+        <legend className="text-sm font-medium text-navy">What failed</legend>
+        <div className="mt-2 space-y-2">
+          {board.services.map((service) => (
+            <label
+              key={service.id}
+              className={
+                serviceId === service.id
+                  ? "block rounded-xl bg-navy p-4 text-paper"
+                  : "block rounded-xl border border-line bg-card p-4"
+              }
+            >
+              <input
+                className="sr-only"
+                type="radio"
+                name="service"
+                checked={serviceId === service.id}
+                onChange={() => setServiceId(service.id)}
+              />
+              <span className="font-semibold">{service.name}</span>
+              <span className="mt-1 block text-sm opacity-80">
+                {service.description} About {service.durationMin} min · ₹{service.priceMin}–{service.priceMax}, not a quote.
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <label className="block text-sm font-medium text-navy">
+        Bike
+        <select className={fieldClass} value={vehicleId} onChange={(event) => setVehicleId(event.target.value)}>
+          {board.vehicles.map((vehicle) => (
+            <option key={vehicle.id} value={vehicle.id}>
+              {vehicle.manufacturer} {vehicle.model} · {vehicle.registration}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="block text-sm font-medium text-navy">
+        What happened
+        <textarea
+          className={fieldClass}
+          rows={3}
+          value={problem}
+          onChange={(event) => setProblem(event.target.value)}
+          required
+        />
+      </label>
+      <label className="block text-sm font-medium text-navy">
+        Where you are
+        <input className={fieldClass} value={address} onChange={(event) => setAddress(event.target.value)} required />
+      </label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="block text-sm font-medium text-navy">
+          Latitude
+          <input className={fieldClass} inputMode="decimal" value={lat} onChange={(event) => setLat(event.target.value)} required />
+        </label>
+        <label className="block text-sm font-medium text-navy">
+          Longitude
+          <input className={fieldClass} inputMode="decimal" value={lng} onChange={(event) => setLng(event.target.value)} required />
+        </label>
+      </div>
+      <button type="button" onClick={useHere} className="rounded-lg border border-line bg-card px-4 py-3 text-sm font-medium text-navy">
+        Use this device’s location
+      </button>
+      {locNote ? <p className="text-sm text-muted">{locNote}</p> : null}
+      {places.length > 0 ? (
+        <div className="flex flex-wrap gap-2">
+          {places.map((place) => (
+            <button
+              key={place.id}
+              type="button"
+              className="rounded-lg border border-line bg-card px-3 py-2 text-sm text-navy"
+              onClick={() => {
+                setAddress(place.line);
+                setLat(String(place.lat));
+                setLng(String(place.lng));
+                setLocNote(`Filled from ${place.label.toLowerCase()}.`);
+              }}
+            >
+              {place.label.toLowerCase()} · {place.line}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      <div className="flex flex-wrap items-end gap-2">
+        <label className="text-sm font-medium text-navy">
+          Save this place
+          <select className={fieldClass} value={placeLabel} onChange={(event) => setPlaceLabel(event.target.value as "HOME" | "WORK" | "OTHER")}>
+            <option value="HOME">Home</option>
+            <option value="WORK">Work</option>
+            <option value="OTHER">Other</option>
+          </select>
+        </label>
+        <button
+          type="button"
+          className="rounded-lg border border-line px-3 py-2 text-sm font-medium text-navy"
+          onClick={() => {
+            savePlace({ data: { label: placeLabel, line: address, lat: Number(lat), lng: Number(lng) } })
+              .then((next) => {
+                setPlaces(next);
+                setLocNote("Place saved for the next request.");
+              })
+              .catch((err: unknown) => onError(err instanceof Error ? err.message : "Could not save that place."));
+          }}
+        >
+          Save place
+        </button>
+        {places[0] ? (
+          <button
+            type="button"
+            className="text-sm font-medium text-muted"
+            onClick={() => {
+              deletePlace({ data: places[0].id })
+                .then(setPlaces)
+                .catch((err: unknown) => onError(err instanceof Error ? err.message : "Could not remove that place."));
+            }}
+          >
+            Remove latest
+          </button>
+        ) : null}
+      </div>
+      <label className="block text-sm font-medium text-navy">
+        Photo, optional, under 80 KB
+        <input
+          className="mt-1 block text-sm"
+          type="file"
+          accept="image/*"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (!file) {
+              setPhoto(null);
+              return;
+            }
+            if (file.size > 80_000) {
+              onError("That photo is too large. Use one under 80 KB.");
+              event.target.value = "";
+              return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => setPhoto(typeof reader.result === "string" ? reader.result : null);
+            reader.readAsDataURL(file);
+          }}
+        />
+      </label>
+      <button type="submit" disabled={pending} className="rounded-lg bg-blue px-4 py-3 text-sm font-medium text-paper disabled:opacity-60">
+        {pending ? "Sending…" : "Open request"}
+      </button>
+    </form>
+  );
+}
+
+function VehicleForm({
+  vehicles,
+  onSaved,
+  onError,
+}: {
+  vehicles: CustomerVehicle[];
+  onSaved: (board: CustomerBoard) => void;
+  onError: (message: string) => void;
+}) {
+  const [editing, setEditing] = useState<string | null>(null);
+  const [type, setType] = useState<"MOTORCYCLE" | "SCOOTER">("MOTORCYCLE");
+  const [manufacturer, setManufacturer] = useState("");
+  const [model, setModel] = useState("");
+  const [registration, setRegistration] = useState("");
+  const [fuel, setFuel] = useState<"PETROL" | "ELECTRIC">("PETROL");
+  const [pending, setPending] = useState(false);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+
+  function edit(vehicle: CustomerVehicle) {
+    setEditing(vehicle.id);
+    setType(vehicle.type);
+    setManufacturer(vehicle.manufacturer);
+    setModel(vehicle.model);
+    setRegistration(vehicle.registration);
+    setFuel(vehicle.fuel === "ELECTRIC" ? "ELECTRIC" : "PETROL");
+  }
+
+  function reset() {
+    setEditing(null);
+    setManufacturer("");
+    setModel("");
+    setRegistration("");
+    setType("MOTORCYCLE");
+    setFuel("PETROL");
+  }
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    setPending(true);
+    try {
+      const next = await saveVehicle({
+        data: { id: editing, type, manufacturer, model, registration, fuel },
+      });
+      if (!next.ok) {
+        onError("Only a rider can save a bike.");
+      } else {
+        onSaved(next);
+        reset();
+      }
+    } catch (err: unknown) {
+      onError(err instanceof Error ? err.message : "Could not save the bike.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      {vehicles.length === 0 ? <p className="text-sm text-muted">No bikes saved yet.</p> : null}
+      <ul className="space-y-2">
+        {vehicles.map((vehicle) => (
+          <li key={vehicle.id} className="rounded-xl border border-line bg-card p-4">
+            <p className="font-semibold text-navy">
+              {vehicle.manufacturer} {vehicle.model}
+            </p>
+            <p className="text-sm text-muted">
+              {vehicle.registration} · {vehicle.type === "SCOOTER" ? "Scooter" : "Motorcycle"} · {vehicle.fuel.toLowerCase()}
+            </p>
+            <div className="mt-3 flex gap-2">
+              <button type="button" onClick={() => edit(vehicle)} className="rounded-lg border border-line px-3 py-2 text-sm font-medium text-navy">
+                Edit
+              </button>
+              {confirmId === vehicle.id ? (
+                <button
+                  type="button"
+                  className="rounded-lg bg-bad px-3 py-2 text-sm font-medium text-paper"
+                  onClick={() => {
+                    deleteVehicle({ data: vehicle.id })
+                      .then((next) => {
+                        if (!next.ok) onError("Only a rider can remove a bike.");
+                        else onSaved(next);
+                        setConfirmId(null);
+                      })
+                      .catch((err: unknown) => {
+                        onError(err instanceof Error ? err.message : "Could not remove the bike.");
+                      });
+                  }}
+                >
+                  Confirm remove
+                </button>
+              ) : (
+                <button type="button" onClick={() => setConfirmId(vehicle.id)} className="rounded-lg px-3 py-2 text-sm font-medium text-bad">
+                  Remove
+                </button>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <form onSubmit={onSubmit} className="space-y-3 rounded-xl border border-line bg-card p-4">
+        <h2 className="text-lg font-semibold text-navy">{editing ? "Edit bike" : "Add a bike"}</h2>
+        <div className="grid grid-cols-2 gap-2">
+          {(
+            [
+              ["MOTORCYCLE", "Motorcycle"],
+              ["SCOOTER", "Scooter"],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={type === value}
+              onClick={() => setType(value)}
+              className={type === value ? "rounded-lg bg-navy px-3 py-3 text-sm font-medium text-paper" : "rounded-lg border border-line px-3 py-3 text-sm font-medium text-navy"}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <label className="block text-sm font-medium text-navy">
+          Manufacturer
+          <input className={fieldClass} value={manufacturer} onChange={(event) => setManufacturer(event.target.value)} required />
+        </label>
+        <label className="block text-sm font-medium text-navy">
+          Model
+          <input className={fieldClass} value={model} onChange={(event) => setModel(event.target.value)} required />
+        </label>
+        <label className="block text-sm font-medium text-navy">
+          Registration
+          <input className={fieldClass} value={registration} onChange={(event) => setRegistration(event.target.value)} required />
+        </label>
+        <label className="block text-sm font-medium text-navy">
+          Fuel
+          <select className={fieldClass} value={fuel} onChange={(event) => setFuel(event.target.value === "ELECTRIC" ? "ELECTRIC" : "PETROL")}>
+            <option value="PETROL">Petrol</option>
+            <option value="ELECTRIC">Electric</option>
+          </select>
+        </label>
+        <div className="flex gap-2">
+          <button type="submit" disabled={pending} className="rounded-lg bg-blue px-4 py-3 text-sm font-medium text-paper disabled:opacity-60">
+            {pending ? "Saving…" : editing ? "Save changes" : "Save bike"}
+          </button>
+          {editing ? (
+            <button type="button" onClick={reset} className="rounded-lg px-4 py-3 text-sm font-medium text-navy">
+              Cancel
+            </button>
+          ) : null}
+        </div>
+      </form>
+    </div>
+  );
+}
+
+function RequestList() {
+  const [jobs, setJobs] = useState<CustomerJob[] | null>(null);
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    getCustomerDispatch()
+      .then((data) => {
+        if (!cancelled) setJobs(data ?? []);
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) setError(err instanceof Error ? err.message : "Could not load requests.");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (error) return <p className="text-sm text-bad">{error}</p>;
+  if (!jobs) return <div className="h-24 animate-pulse rounded-xl bg-line" />;
+  if (jobs.length === 0) return <p className="text-sm text-muted">No requests yet.</p>;
+
+  return (
+    <ul className="space-y-3">
+      {jobs.map((job) => (
+        <li key={job.reference} className="rounded-xl border border-line bg-card p-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-semibold text-navy">{job.reference}</h2>
+            <p className="text-sm font-medium text-warn">{job.status}</p>
+          </div>
+          <JobRail status={job.status} />
+          <p className="mt-1 text-sm text-ink">{job.service}</p>
+          <p className="mt-2 text-sm">{job.problem}</p>
+          <p className="mt-1 text-sm text-muted">
+            {job.address} · {job.when}
+          </p>
+          {job.assignee ? (
+            <p className="mt-3 text-sm text-ink">
+              {job.assignee.name}, {job.assignee.workshop}. Mobile {job.assignee.mobile}.
+            </p>
+          ) : null}
+          {job.status === "PENDING" ? (
+            <div className="mt-3">
+              <p className="text-sm font-medium text-navy">Nearby and approved</p>
+              {job.nearby.length === 0 ? (
+                <p className="mt-1 text-sm text-muted">No approved mechanic is online inside their coverage.</p>
+              ) : (
+                <ul className="mt-2 space-y-1">
+                  {job.nearby.map((person) => (
+                    <li key={person.name} className="text-sm text-ink">
+                      {person.name}, {person.workshop} · {person.distanceKm} km · ₹{person.visitCharge} visit
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="mt-2 text-sm text-muted">The first mechanic who accepts gets the job.</p>
+            </div>
+          ) : null}
+          {job.expired ? <p className="mt-3 text-sm text-bad">This request expired before anyone accepted.</p> : null}
+          {job.canCancel ? (
+            <button
+              type="button"
+              disabled={pending === job.reference}
+              className="mt-3 rounded-lg border border-line px-3 py-2 text-sm font-medium text-navy"
+              onClick={() => {
+                setPending(job.reference);
+                cancelRequest({ data: job.reference })
+                  .then((next) => setJobs(next ?? []))
+                  .catch((err: unknown) => setError(err instanceof Error ? err.message : "Could not cancel."))
+                  .finally(() => setPending(""));
+              }}
+            >
+              {pending === job.reference ? "Cancelling…" : "Cancel request"}
+            </button>
+          ) : null}
+          <FollowUpPanel reference={job.reference} status={job.status} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ProfileForm({
+  board,
+  onSaved,
+  onError,
+}: {
+  board: CustomerBoard;
+  onSaved: (board: CustomerBoard) => void;
+  onError: (message: string) => void;
+}) {
+  const [fullName, setFullName] = useState(board.profile.fullName);
+  const [mobile, setMobile] = useState(board.profile.mobile);
+  const [pending, setPending] = useState(false);
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    setPending(true);
+    try {
+      const next = await updateCustomerProfile({ data: { fullName, mobile } });
+      if (!next.ok) onError("Only a rider can edit this profile.");
+      else onSaved(next);
+    } catch (err: unknown) {
+      onError(err instanceof Error ? err.message : "Could not save the profile.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="max-w-md space-y-3">
+      <label className="block text-sm font-medium text-navy">
+        Full name
+        <input className={fieldClass} value={fullName} onChange={(event) => setFullName(event.target.value)} required />
+      </label>
+      <label className="block text-sm font-medium text-navy">
+        Mobile
+        <input className={fieldClass} value={mobile} onChange={(event) => setMobile(event.target.value)} required />
+      </label>
+      <label className="block text-sm font-medium text-navy">
+        Email
+        <input className={fieldClass} value={board.profile.email} disabled />
+      </label>
+      <button type="submit" disabled={pending} className="rounded-lg bg-blue px-4 py-3 text-sm font-medium text-paper disabled:opacity-60">
+        {pending ? "Saving…" : "Save profile"}
+      </button>
+    </form>
+  );
+}
