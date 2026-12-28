@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { BadgeCheck, IndianRupee, Navigation, Wrench } from "lucide-react";
+import { BadgeCheck, ChevronDown, IndianRupee, Navigation, Wrench } from "lucide-react";
 import { UserButton } from "@/lib/auth/gates";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 
@@ -88,6 +88,67 @@ function useRescueProgress() {
   }, []);
 
   return live;
+}
+
+const faqs = [
+  [
+    "What is RoadResQ?",
+    "Roadside help for a 2 wheeler or a 4 wheeler. You say what failed and which street you are on. An approved mechanic comes to the vehicle.",
+  ],
+  [
+    "How do I ask for help?",
+    "Make an account, add the vehicle once, pick the fault, then the street and a landmark. You see an average bill in rupees before the request goes out.",
+  ],
+  [
+    "Why is the bill under ₹300?",
+    "The amount is the repair for the fault you chose, plus a short travel charge for the distance. What you see on the page stays under ₹300.",
+  ],
+  [
+    "When do I pay?",
+    "After the job is finished. You can pay cash or UPI. Sending the request does not take any money.",
+  ],
+  [
+    "How do I know they are coming?",
+    "After a mechanic accepts, the job shows on Google Maps with their name, workshop, mobile, and how far away they are.",
+  ],
+  [
+    "Can I cancel?",
+    "Yes, while it is still waiting, or just after someone accepts. Once they are on the way, the request stays open.",
+  ],
+  [
+    "I repair bikes and cars. How do I join?",
+    "Use Join as a mechanic, add the workshop and the area you cover, then wait to be approved. Jobs open only after you are approved and online.",
+  ],
+] as const;
+
+function Faqs() {
+  const [open, setOpen] = useState(0);
+
+  return (
+    <section id="faq" className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-12 sm:px-6">
+      <h2 className="font-display text-2xl font-semibold text-navy sm:text-3xl">Questions, answered</h2>
+      <p className="mt-2 max-w-xl text-sm text-muted">Tap a question to see how the app works.</p>
+      <div className="mt-5 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
+        {faqs.map(([question, answer], index) => {
+          const on = open === index;
+          return (
+            <div key={question}>
+              <button
+                type="button"
+                aria-expanded={on}
+                onClick={() => setOpen(on ? -1 : index)}
+                className="flex w-full items-center justify-between gap-3 px-4 py-4 text-left text-base font-medium text-navy"
+              >
+                {question}
+                <ChevronDown className={`size-5 shrink-0 text-muted transition ${on ? "rotate-180" : ""}`} aria-hidden />
+              </button>
+              {on ? <p className="px-4 pb-4 text-sm leading-6 text-muted">{answer}</p> : null}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
 }
 
 export function Landing() {
@@ -315,14 +376,15 @@ export function Landing() {
             </div>
           </div>
         </section>
+        <Faqs />
       </main>
 
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-sm text-muted sm:px-6">
           <p>RoadResQ · roadside help for 2 wheelers and 4 wheelers</p>
-          <Link to="/plan" className="text-navy">
-            Build notes
-          </Link>
+          <a href="#faq" className="font-medium text-navy">
+            FAQs
+          </a>
         </div>
       </footer>
     </div>
