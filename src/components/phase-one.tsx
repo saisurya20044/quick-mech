@@ -3,7 +3,6 @@ import { Link } from "@tanstack/react-router";
 import { UserButton } from "@/lib/auth/gates";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import {
-  Bike,
   Check,
   Database,
   Folder,
@@ -45,9 +44,7 @@ export function PhaseOne() {
       <header className="sticky top-0 z-20 border-b border-line bg-paper/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
-            <span className="flex size-10 items-center justify-center rounded-lg bg-navy text-paper">
-              <Bike className="size-5" aria-hidden />
-            </span>
+            <img src="/icon.png" alt="" width={40} height={40} className="size-10 rounded-lg" />
             <div>
               <p className="font-display text-xl font-semibold leading-none text-navy">RoadResQ</p>
               <p className="text-sm text-muted">Breakdown happens. Help is nearby.</p>

@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { Bike, Car } from "lucide-react";
 import { UserButton } from "@/lib/auth/gates";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 
@@ -29,10 +28,7 @@ export function Landing() {
       <header className="border-b border-line">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 items-center gap-1 rounded-lg bg-navy px-2 text-paper">
-              <Bike className="size-4" aria-hidden />
-              <Car className="size-4" aria-hidden />
-            </span>
+            <img src="/icon.png" alt="" width={40} height={40} className="size-10 rounded-lg" />
             <div>
               <p className="font-display text-xl font-semibold leading-none text-navy">RoadResQ</p>
               <p className="text-sm text-muted">Roadside help for bikes and cars</p>

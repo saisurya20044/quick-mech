@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Bike } from "lucide-react";
 import { decideVerification, getAdminBoard, resolveComplaint, setAccountStatus, setCategoryActive, type AdminBoard } from "@/lib/admin";
 import { UserButton } from "@/lib/auth/gates";
 import { Inbox } from "@/components/inbox";
@@ -53,7 +52,7 @@ export function AdminDesk() {
       <header className="border-b border-line">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <Link to="/" className="flex items-center gap-2 font-display text-xl font-semibold text-navy">
-            <Bike className="size-5" aria-hidden />
+            <img src="/icon.png" alt="" width={28} height={28} className="size-7 rounded-md" />
             RoadResQ
           </Link>
           <div className="flex items-center gap-2">
