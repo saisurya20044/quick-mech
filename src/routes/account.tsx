@@ -157,7 +157,7 @@ function FinishProfile({ onSaved }: { onSaved: (desk: AccountDesk) => void }) {
 
   return (
     <form onSubmit={onSubmit} className="space-y-3">
-      <p className="text-sm text-muted">This sign-in has no RoadResQ role yet. Add a mobile number and choose one.</p>
+      <p className="text-sm text-muted">This sign-in has no Quick Mech role yet. Add a mobile number and choose one.</p>
       <label className="block text-sm font-medium text-navy">
         Full name
         <input className={fieldClass} value={fullName} onChange={(e) => setFullName(e.target.value)} required />

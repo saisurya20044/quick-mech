@@ -147,7 +147,7 @@ async function readMap<T>(url: string): Promise<T | null> {
   const response = await fetch(url, {
     headers: {
       Accept: "application/json",
-      "User-Agent": "RoadResQ/1.0 (roadside assistance)",
+      "User-Agent": "QuickMech/1.0 (roadside assistance)",
     },
     signal: AbortSignal.timeout(8000),
   });

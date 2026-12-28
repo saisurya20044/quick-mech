@@ -46,7 +46,7 @@ export function PhaseOne() {
           <div className="flex items-center gap-3">
             <img src="/icon.png" alt="" width={40} height={40} className="size-10 rounded-lg" />
             <div>
-              <p className="font-display text-xl font-semibold leading-none text-navy">RoadResQ</p>
+              <p className="font-display text-xl font-semibold leading-none text-navy">Quick Mech</p>
               <p className="text-sm text-muted">Breakdown happens. Help is nearby.</p>
             </div>
           </div>
@@ -142,7 +142,7 @@ function Brief() {
         <h2 className="text-lg font-semibold text-navy">The problem</h2>
         <p className="mt-2 max-w-2xl text-base leading-relaxed">
           A motorcycle or scooter stops. The rider does not know which mechanic is close, free, and
-          actually verified. RoadResQ is the dispatch desk for that moment: request help, watch them
+          actually verified. Quick Mech is the dispatch desk for that moment: request help, watch them
           arrive, pay, and review.
         </p>
       </section>

@@ -18,7 +18,7 @@ export function AuthFrame({
       <div className="mx-auto w-full max-w-md">
         <Link to="/" className="flex items-center gap-3">
           <img src="/icon.png" alt="" width={40} height={40} className="size-10 rounded-lg" />
-          <span className="font-display text-2xl font-semibold text-navy">RoadResQ</span>
+          <span className="font-display text-2xl font-semibold text-navy">Quick Mech</span>
         </Link>
         <h1 className="mt-6 font-display text-3xl font-semibold text-navy sm:text-4xl">{title}</h1>
         <p className="mt-2 text-sm text-muted">{lede}</p>

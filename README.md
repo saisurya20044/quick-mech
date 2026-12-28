@@ -1,4 +1,4 @@
-# RoadResQ
+# Quick Mech
 
 Roadside help for bikes and scooters. A rider opens one request. An approved mechanic inside their own radius accepts it. The rider watches the pin, pays cash or UPI, and can leave one review or one complaint.
 

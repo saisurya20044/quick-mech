@@ -53,7 +53,7 @@ export function AdminDesk() {
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <Link to="/" className="flex items-center gap-2 font-display text-xl font-semibold text-navy">
             <img src="/icon.png" alt="" width={28} height={28} className="size-7 rounded-md" />
-            RoadResQ
+            Quick Mech
           </Link>
           <div className="flex items-center gap-2">
             {board?.ok ? <Inbox /> : null}

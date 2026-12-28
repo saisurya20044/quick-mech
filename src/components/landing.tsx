@@ -92,7 +92,7 @@ function useRescueProgress() {
 
 const faqs = [
   [
-    "What is RoadResQ?",
+    "What is Quick Mech?",
     "Roadside help for a 2 wheeler or a 4 wheeler. You say what failed and which street you are on. An approved mechanic comes to the vehicle.",
   ],
   [
@@ -163,7 +163,7 @@ export function Landing() {
           <a href="#top" className="flex min-w-0 items-center gap-2">
             <img src="/icon.png" alt="" width={40} height={40} className="size-10 shrink-0 rounded-lg" />
             <div className="min-w-0">
-              <p className="font-display text-lg font-semibold leading-none text-navy sm:text-xl">RoadResQ</p>
+              <p className="font-display text-lg font-semibold leading-none text-navy sm:text-xl">Quick Mech</p>
               <p className="hidden text-sm text-muted sm:block">Help comes to the vehicle</p>
             </div>
           </a>
@@ -381,7 +381,7 @@ export function Landing() {
 
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-sm text-muted sm:px-6">
-          <p>RoadResQ · roadside help for 2 wheelers and 4 wheelers</p>
+          <p>Quick Mech · roadside help for 2 wheelers and 4 wheelers</p>
           <a href="#faq" className="font-medium text-navy">
             FAQs
           </a>

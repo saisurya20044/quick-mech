@@ -196,7 +196,7 @@ function Shell({ children, inbox = false }: { children: ReactNode; inbox?: boole
       <header className="border-b border-line">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-3">
           <Link to="/" className="font-display text-xl font-semibold text-navy">
-            RoadResQ
+            Quick Mech
           </Link>
           <div className="flex items-center gap-2">
             {inbox ? <Inbox /> : null}

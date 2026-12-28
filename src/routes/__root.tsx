@@ -3,7 +3,7 @@ import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import appCss from "../styles.css?url";
 
-const APP_NAME = "RoadResQ";
+const APP_NAME = "Quick Mech";
 
 export const Route = createRootRoute({
   head: () => ({

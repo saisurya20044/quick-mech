@@ -323,7 +323,7 @@ function Shell({ children, inbox = false }: { children: ReactNode; inbox?: boole
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-3">
           <Link to="/" className="flex min-w-0 items-center gap-2 font-display text-xl font-semibold text-navy">
             <img src="/icon.png" alt="" width={32} height={32} className="size-8 shrink-0 rounded-md" />
-            RoadResQ
+            Quick Mech
           </Link>
           <div className="flex items-center gap-2">
             {inbox ? <Inbox /> : null}
