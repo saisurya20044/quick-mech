@@ -44,9 +44,11 @@ export function PhaseOne() {
       <header className="sticky top-0 z-20 border-b border-line bg-paper/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
-            <img src="/icon.png" alt="" width={40} height={40} className="size-10 rounded-lg" />
+            <img src="/icon.png" alt="" width={40} height={40} className="size-10 rounded-xl" />
             <div>
-              <p className="font-display text-xl font-semibold leading-none text-navy">Quick Mech</p>
+              <p className="text-xl font-extrabold leading-none tracking-tight">
+                <span className="italic text-[#3d8bff]">Quick</span> <span className="text-black">Mech</span>
+              </p>
               <p className="text-sm text-muted">Breakdown happens. Help is nearby.</p>
             </div>
           </div>

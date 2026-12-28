@@ -160,8 +160,11 @@ export function Landing() {
     <div className="min-h-screen bg-[#f6f7fb] text-black">
       <header className="sticky top-0 z-20 bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <a href="#top" className="shrink-0 rounded-full bg-[#f5c400] px-4 py-2 text-base font-extrabold tracking-tight text-black sm:text-lg">
-            quick mech
+          <a href="#top" className="flex shrink-0 items-center gap-2">
+            <img src="/icon.png" alt="" width={40} height={40} className="size-10 rounded-xl" />
+            <span className="text-lg font-extrabold tracking-tight sm:text-xl">
+              <span className="italic text-[#3d8bff]">Quick</span> <span className="text-black">Mech</span>
+            </span>
           </a>
           <nav className="hidden items-center gap-7 text-sm font-medium text-neutral-500 lg:flex">
             <a href="#top" className="border-b-2 border-black pb-1 font-semibold text-black">

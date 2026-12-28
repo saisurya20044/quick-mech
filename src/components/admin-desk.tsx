@@ -51,9 +51,11 @@ export function AdminDesk() {
     <div className="min-h-screen bg-paper text-ink">
       <header className="border-b border-line">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <Link to="/" className="flex items-center gap-2 font-display text-xl font-semibold text-navy">
-            <img src="/icon.png" alt="" width={28} height={28} className="size-7 rounded-md" />
-            Quick Mech
+          <Link to="/" className="flex items-center gap-2 text-xl font-extrabold tracking-tight">
+            <img src="/icon.png" alt="" width={28} height={28} className="size-7 rounded-lg" />
+            <span>
+              <span className="italic text-[#3d8bff]">Quick</span> <span className="text-black">Mech</span>
+            </span>
           </Link>
           <div className="flex items-center gap-2">
             {board?.ok ? <Inbox /> : null}

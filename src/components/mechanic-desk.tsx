@@ -195,8 +195,11 @@ function Shell({ children, inbox = false }: { children: ReactNode; inbox?: boole
     <div className="min-h-screen bg-paper text-ink">
       <header className="border-b border-line">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-3">
-          <Link to="/" className="font-display text-xl font-semibold text-navy">
-            Quick Mech
+          <Link to="/" className="flex items-center gap-2 text-xl font-extrabold tracking-tight">
+            <img src="/icon.png" alt="" width={32} height={32} className="size-8 rounded-lg" />
+            <span>
+              <span className="italic text-[#3d8bff]">Quick</span> <span className="text-black">Mech</span>
+            </span>
           </Link>
           <div className="flex items-center gap-2">
             {inbox ? <Inbox /> : null}
