@@ -543,7 +543,7 @@ function Roadmap({ onOpen }: { onOpen: () => void }) {
   return (
     <div className="space-y-4">
       <p className="max-w-2xl text-sm leading-relaxed text-muted">
-        Card checkout is not connected. Everything else in the ten phases is in this app.
+        All ten phases are in this app. Cash and UPI are confirmed by the mechanic.
       </p>
       <ol className="space-y-3">
         {phases.map((phase) => (

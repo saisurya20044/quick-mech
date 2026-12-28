@@ -160,7 +160,6 @@ function BoardView({
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-sm text-muted">Card checkout is not part of this desk. Cash and UPI are confirmed by the mechanic.</p>
       </section>
 
       <section className="space-y-3">

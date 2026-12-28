@@ -198,7 +198,6 @@ function BillBlock({
               I’ve paid by UPI
             </button>
           </form>
-          <p className="text-sm text-muted">Card checkout is not connected, so it cannot be marked paid.</p>
         </div>
       ) : null}
       {follow.payment === "PENDING" ? (
