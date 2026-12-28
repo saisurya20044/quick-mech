@@ -29,18 +29,33 @@ const repairs: { kind: string; items: string[] }[] = [
   },
 ];
 
+function Wheel({ cx }: { cx: number }) {
+  return (
+    <g>
+      <circle cx={cx} cy="6" r="7.4" fill="#1c1917" />
+      <circle cx={cx} cy="6" r="4.6" fill="none" stroke="#7dd3fc" strokeWidth="1.5" />
+      <circle className="bike-spin" cx={cx} cy="6" r="2.6" fill="none" stroke="#e2e8f0" strokeWidth="1" strokeDasharray="1.5 1.7" />
+      <circle cx={cx} cy="6" r="1.2" fill="#e2e8f0" />
+    </g>
+  );
+}
+
 function Bike() {
   return (
     <g>
-      <ellipse cx="1" cy="6" rx="18" ry="7" fill="#f97316" opacity="0.28" />
-      <circle cx="-12" cy="5" r="6" fill="#0f172a" stroke="#fffaf4" strokeWidth="1.7" />
-      <circle className="bike-spin" cx="-12" cy="5" r="3.2" fill="none" stroke="#f97316" strokeWidth="1.3" strokeDasharray="2.2 2.4" />
-      <circle cx="13" cy="5" r="6" fill="#0f172a" stroke="#fffaf4" strokeWidth="1.7" />
-      <circle className="bike-spin" cx="13" cy="5" r="3.2" fill="none" stroke="#f97316" strokeWidth="1.3" strokeDasharray="2.2 2.4" />
-      <path d="M-12 5 L-2 -1 H8 L13 5" fill="none" stroke="#fffaf4" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" />
-      <path d="M-1 -1 L4 -7 H9" fill="none" stroke="#fffaf4" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M0 -2 h7 l1.5 3 H1.5 Z" fill="#f97316" />
-      <circle cx="2.5" cy="-8" r="2.3" fill="#fffaf4" />
+      <ellipse cx="2" cy="13" rx="20" ry="2.4" fill="#000" opacity="0.28" />
+      <Wheel cx={-14} />
+      <Wheel cx={16} />
+      <path d="M-10 8.5 H7" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round" />
+      <rect x="-5" y="1.5" width="11" height="6" rx="1.4" fill="#7dd3fc" stroke="#0f172a" strokeWidth="0.7" />
+      <path d="M-16 4.5 Q-14 -1 -7 1.2 L-13 6.2 Z" fill="#ef4444" stroke="#0f172a" strokeWidth="0.7" />
+      <path d="M-8 -0.5 H4 Q6 1.2 4 3.2 H-6 Z" fill="#1e293b" stroke="#0f172a" strokeWidth="0.6" />
+      <path d="M1 -0.4 Q8 -8 15 -1.6 L10 2.4 H1.4 Z" fill="#ef4444" stroke="#0f172a" strokeWidth="0.7" />
+      <path d="M12 -2.6 L16 6" stroke="#0f172a" strokeWidth="1.5" strokeLinecap="round" />
+      <rect x="14.2" y="-5.2" width="4.2" height="3.2" rx="0.6" fill="#f8fafc" stroke="#0f172a" strokeWidth="0.6" />
+      <path d="M10.5 -3.2 H16" stroke="#0f172a" strokeWidth="1.2" strokeLinecap="round" />
+      <path d="M10.6 -3.2 V-7.4" stroke="#94a3b8" strokeWidth="1.1" />
+      <circle cx="10.6" cy="-8.4" r="1.45" fill="#7dd3fc" stroke="#0f172a" strokeWidth="0.5" />
     </g>
   );
 }
