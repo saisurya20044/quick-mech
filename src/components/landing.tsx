@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { BadgeCheck, IndianRupee, Navigation, Wrench } from "lucide-react";
 import { UserButton } from "@/lib/auth/gates";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 
@@ -27,15 +28,12 @@ const repairs: { kind: string; items: string[] }[] = [
   },
 ];
 
-function Van() {
+function Marker() {
   return (
     <g>
-      <rect x="-18" y="-10" width="28" height="14" rx="3" fill="#f4f1ea" />
-      <path d="M10 -10 h8 l6 6 v8 h-14z" fill="#e85d04" />
-      <circle cx="-10" cy="6" r="4" fill="#0b1f3a" />
-      <circle cx="14" cy="6" r="4" fill="#0b1f3a" />
-      <circle cx="-10" cy="6" r="1.5" fill="#f4f1ea" />
-      <circle cx="14" cy="6" r="1.5" fill="#f4f1ea" />
+      <circle r="14" fill="#e85d04" opacity="0.28" />
+      <circle r="6.5" fill="#e85d04" />
+      <path d="M9 0 L-3 -5.5 L-0.5 0 L-3 5.5 Z" fill="#fffaf4" />
     </g>
   );
 }
@@ -100,56 +98,78 @@ export function Landing() {
             <aside className="rounded-2xl bg-navy-soft p-4 sm:p-5">
               <p className="text-xs font-medium uppercase tracking-wide text-orange">A mechanic on the way</p>
               <div className="relative mt-3">
-                <svg viewBox="0 0 360 200" className="w-full" role="img" aria-label="A service van drives toward a vehicle stopped on the map.">
-                  <rect x="18" y="22" width="78" height="46" rx="8" fill="#0b1f3a" opacity="0.55" />
-                  <rect x="118" y="18" width="92" height="40" rx="8" fill="#0b1f3a" opacity="0.4" />
-                  <rect x="230" y="108" width="86" height="44" rx="8" fill="#0b1f3a" opacity="0.45" />
+                <svg viewBox="0 0 360 200" className="w-full" role="img" aria-label="A glowing marker moves along the street toward a stopped vehicle.">
+                  <defs>
+                    <pattern id="hero-streets" width="28" height="28" patternUnits="userSpaceOnUse">
+                      <path d="M28 0 H0 V28" fill="none" stroke="#f4f1ea" strokeOpacity="0.09" strokeWidth="1" />
+                    </pattern>
+                    <filter id="hero-glow" x="-40%" y="-40%" width="180%" height="180%">
+                      <feGaussianBlur stdDeviation="3.5" result="blur" />
+                      <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                      </feMerge>
+                    </filter>
+                  </defs>
+                  <rect width="360" height="200" fill="url(#hero-streets)" />
+                  <path d="M0 48 H360 M0 104 H360 M0 156 H360 M72 0 V200 M168 0 V200 M264 0 V200" fill="none" stroke="#f4f1ea" strokeOpacity="0.06" strokeWidth="10" />
+                  <path
+                    d="M36 158 C 100 158, 140 128, 176 112 S 250 64, 300 72"
+                    fill="none"
+                    stroke="#f4f1ea"
+                    strokeOpacity="0.16"
+                    strokeWidth="8"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    className="road-trail"
+                    pathLength="100"
+                    d="M36 158 C 100 158, 140 128, 176 112 S 250 64, 300 72"
+                    fill="none"
+                    stroke="#e85d04"
+                    strokeWidth="5"
+                    strokeLinecap="round"
+                    filter="url(#hero-glow)"
+                  />
                   <path
                     id="rescue-route"
                     d="M36 158 C 100 158, 140 128, 176 112 S 250 64, 300 72"
                     fill="none"
-                    stroke="#f4f1ea"
-                    strokeOpacity="0.22"
-                    strokeWidth="14"
-                    strokeLinecap="round"
+                    stroke="none"
                   />
-                  <path
-                    d="M36 158 C 100 158, 140 128, 176 112 S 250 64, 300 72"
-                    fill="none"
-                    stroke="#f4f1ea"
-                    strokeOpacity="0.45"
-                    strokeWidth="2"
-                    strokeDasharray="2 9"
-                    strokeLinecap="round"
-                  />
-                  <circle className="road-pulse" cx="300" cy="72" r="18" fill="none" stroke="#e85d04" strokeWidth="2" />
+                  <circle className="road-pulse" cx="300" cy="72" r="16" fill="none" stroke="#e85d04" strokeWidth="2" />
                   <path d="M300 58c-7 0-12 5-12 12 0 9 12 20 12 20s12-11 12-20c0-7-5-12-12-12z" fill="#e85d04" />
-                  <circle cx="300" cy="70" r="4" fill="#f4f1ea" />
+                  <circle cx="300" cy="70" r="3.5" fill="#fffaf4" />
                   <g className="road-move">
                     <animateMotion dur="9s" repeatCount="indefinite" rotate="auto" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear">
                       <mpath href="#rescue-route" />
                     </animateMotion>
-                    <Van />
+                    <Marker />
                   </g>
-                  <g className="road-still" transform="translate(268 78)">
-                    <Van />
+                  <g className="road-still" transform="translate(286 74)">
+                    <Marker />
                   </g>
                 </svg>
               </div>
-              <ul className="mt-2 grid grid-cols-2 gap-2">
+              <ul className="mt-3 grid grid-cols-2 gap-2">
                 {[
-                  ["Flat tyre", "The fault"],
-                  ["Est. ₹250", "Average bill"],
-                  ["Mechanic assigned", "Approved, in range"],
-                  ["4 km away", "Coming to you"],
-                ].map(([title, detail], index) => (
+                  { title: "Flat tyre", detail: "The fault", icon: Wrench, lead: false },
+                  { title: "Est. ₹250", detail: "Average bill", icon: IndianRupee, lead: true },
+                  { title: "Mechanic assigned", detail: "Approved, in range", icon: BadgeCheck, lead: false },
+                  { title: "4 km away", detail: "Coming to you", icon: Navigation, lead: true },
+                ].map((card, index) => (
                   <li
-                    key={title}
-                    className="road-card rounded-lg bg-navy px-3 py-2"
-                    style={{ animationDelay: `${index * 120}ms` }}
+                    key={card.title}
+                    className="road-card flex items-start gap-2 rounded-lg bg-navy/70 px-3 py-2"
+                    style={{ animationDelay: `${index * 120}ms`, border: "1px solid rgba(255,255,255,0.1)" }}
                   >
-                    <p className="text-sm font-medium text-paper">{title}</p>
-                    <p className="text-xs text-paper/60">{detail}</p>
+                    <card.icon className={card.lead ? "mt-1 size-4 shrink-0 text-orange" : "mt-0.5 size-3.5 shrink-0 text-paper/55"} aria-hidden />
+                    <span>
+                      <span className={card.lead ? "block text-lg font-semibold leading-tight text-paper" : "block text-sm font-medium text-paper/85"}>
+                        {card.title}
+                      </span>
+                      <span className="text-xs text-paper/50">{card.detail}</span>
+                    </span>
                   </li>
                 ))}
               </ul>

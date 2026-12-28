@@ -82,6 +82,23 @@
   }
 }
 
+.road-trail {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: road-draw 9s linear infinite;
+}
+
+@keyframes road-draw {
+  0% {
+    stroke-dashoffset: 100;
+  }
+  72% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
 .road-pulse {
   transform-box: fill-box;
   transform-origin: center;
@@ -103,6 +120,10 @@
 
   .road-still {
     visibility: visible;
+  }
+
+  .road-trail {
+    stroke-dashoffset: 0;
   }
 }
 
