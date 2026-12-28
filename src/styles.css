@@ -60,6 +60,52 @@
   }
 }
 
+@keyframes road-ping {
+  0% {
+    transform: scale(0.65);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+@keyframes road-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.road-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: road-ping 2.4s ease-out infinite;
+}
+
+.road-card {
+  animation: road-rise 0.55s ease both;
+}
+
+.road-still {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .road-move {
+    visibility: hidden;
+  }
+
+  .road-still {
+    visibility: visible;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

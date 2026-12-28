@@ -27,6 +27,19 @@ const repairs: { kind: string; items: string[] }[] = [
   },
 ];
 
+function Van() {
+  return (
+    <g>
+      <rect x="-18" y="-10" width="28" height="14" rx="3" fill="#f4f1ea" />
+      <path d="M10 -10 h8 l6 6 v8 h-14z" fill="#e85d04" />
+      <circle cx="-10" cy="6" r="4" fill="#0b1f3a" />
+      <circle cx="14" cy="6" r="4" fill="#0b1f3a" />
+      <circle cx="-10" cy="6" r="1.5" fill="#f4f1ea" />
+      <circle cx="14" cy="6" r="1.5" fill="#f4f1ea" />
+    </g>
+  );
+}
+
 export function Landing() {
   const { user, isPending } = useCurrentUserState();
   const helpTo = user ? "/customer" : "/register";
@@ -84,25 +97,62 @@ export function Landing() {
                 ) : null}
               </div>
             </div>
-            <aside className="rounded-2xl bg-navy-soft p-5">
-              <p className="text-xs font-medium uppercase tracking-wide text-orange">What you see before you send it</p>
-              <p className="mt-3 font-display text-4xl font-semibold">About ₹680</p>
-              <p className="mt-2 text-sm text-paper/75">Puncture · repair ₹600, plus ₹80 for 4 km at ₹20 per km.</p>
-              <p className="mt-1 text-sm text-paper/60">An average, not the final bill. The mechanic sets that after the job.</p>
-              <ol className="mt-5 flex flex-wrap gap-1.5">
-                {["Waiting", "Accepted", "On the way", "Here", "Repair", "Paid"].map((label, index) => (
+            <aside className="rounded-2xl bg-navy-soft p-4 sm:p-5">
+              <p className="text-xs font-medium uppercase tracking-wide text-orange">A mechanic on the way</p>
+              <div className="relative mt-3">
+                <svg viewBox="0 0 360 200" className="w-full" role="img" aria-label="A service van drives toward a vehicle stopped on the map.">
+                  <rect x="18" y="22" width="78" height="46" rx="8" fill="#0b1f3a" opacity="0.55" />
+                  <rect x="118" y="18" width="92" height="40" rx="8" fill="#0b1f3a" opacity="0.4" />
+                  <rect x="230" y="108" width="86" height="44" rx="8" fill="#0b1f3a" opacity="0.45" />
+                  <path
+                    id="rescue-route"
+                    d="M36 158 C 100 158, 140 128, 176 112 S 250 64, 300 72"
+                    fill="none"
+                    stroke="#f4f1ea"
+                    strokeOpacity="0.22"
+                    strokeWidth="14"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M36 158 C 100 158, 140 128, 176 112 S 250 64, 300 72"
+                    fill="none"
+                    stroke="#f4f1ea"
+                    strokeOpacity="0.45"
+                    strokeWidth="2"
+                    strokeDasharray="2 9"
+                    strokeLinecap="round"
+                  />
+                  <circle className="road-pulse" cx="300" cy="72" r="18" fill="none" stroke="#e85d04" strokeWidth="2" />
+                  <path d="M300 58c-7 0-12 5-12 12 0 9 12 20 12 20s12-11 12-20c0-7-5-12-12-12z" fill="#e85d04" />
+                  <circle cx="300" cy="70" r="4" fill="#f4f1ea" />
+                  <g className="road-move">
+                    <animateMotion dur="9s" repeatCount="indefinite" rotate="auto" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear">
+                      <mpath href="#rescue-route" />
+                    </animateMotion>
+                    <Van />
+                  </g>
+                  <g className="road-still" transform="translate(268 78)">
+                    <Van />
+                  </g>
+                </svg>
+              </div>
+              <ul className="mt-2 grid grid-cols-2 gap-2">
+                {[
+                  ["Flat tyre", "The fault"],
+                  ["Est. ₹680", "Average bill"],
+                  ["Mechanic assigned", "Approved, in range"],
+                  ["4 km away", "Coming to you"],
+                ].map(([title, detail], index) => (
                   <li
-                    key={label}
-                    className={
-                      index === 0
-                        ? "rounded-md bg-paper px-2 py-1 text-xs font-medium text-navy"
-                        : "rounded-md bg-navy px-2 py-1 text-xs font-medium text-paper/80"
-                    }
+                    key={title}
+                    className="road-card rounded-lg bg-navy px-3 py-2"
+                    style={{ animationDelay: `${index * 120}ms` }}
                   >
-                    {label}
+                    <p className="text-sm font-medium text-paper">{title}</p>
+                    <p className="text-xs text-paper/60">{detail}</p>
                   </li>
                 ))}
-              </ol>
+              </ul>
             </aside>
           </div>
         </section>
