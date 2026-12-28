@@ -15,24 +15,15 @@ import {
   getMechanicDispatch,
   type MechanicOffer,
 } from "@/lib/dispatch";
-import { reviewBlockers } from "@/lib/mechanic-input";
 import {
   getMechanicBoard,
   saveMechanicLocation,
   saveMechanicSetup,
   setMechanicOnline,
-  submitMechanicReview,
   type MechanicBoard,
 } from "@/lib/mechanic";
 
-type Tab = "setup" | "review" | "online" | "jobs";
-
-const STATUS_LABEL: Record<MechanicBoard["profile"]["verification"], string> = {
-  NOT_SUBMITTED: "Not submitted",
-  PENDING: "Waiting for an administrator",
-  APPROVED: "Approved",
-  REJECTED: "Rejected",
-};
+type Tab = "setup" | "online" | "jobs";
 
 export function MechanicDesk() {
   const { user, isPending } = useCurrentUserState();
@@ -128,7 +119,6 @@ export function MechanicDesk() {
             ["jobs", "Requests"],
             ["online", "Online"],
             ["setup", "Workshop"],
-            ["review", "Review"],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -163,17 +153,6 @@ export function MechanicDesk() {
             onError={setError}
           />
         ) : null}
-        {tab === "review" ? (
-          <ReviewPanel
-            board={board}
-            onSubmitted={(next) => {
-              apply(next);
-              setBanner("Submitted. An administrator has not reviewed it yet.");
-              setError("");
-            }}
-            onError={setError}
-          />
-        ) : null}
         {tab === "online" ? (
           <OnlinePanel
             board={board}
@@ -195,15 +174,15 @@ function Shell({ children, inbox = false }: { children: ReactNode; inbox?: boole
     <div className="min-h-screen bg-[#f6f7fb] text-ink">
       <header className="sticky top-0 z-20 border-b border-line bg-white">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-3">
-          <Link to="/" className="flex items-center gap-2 text-xl font-extrabold tracking-tight">
-            <img src="/icon.png" alt="" width={32} height={32} className="size-8 rounded-lg" />
-            <span>
+          <Link to="/" className="flex shrink-0 items-center gap-2 text-base font-extrabold tracking-tight">
+            <img src="/icon.png" alt="" width={32} height={32} className="size-8 shrink-0 rounded-lg" />
+            <span className="whitespace-nowrap leading-none">
               <span className="italic text-[#3d8bff]">Quick</span> <span className="text-black">Mech</span>
             </span>
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1">
             {inbox ? <Inbox /> : null}
-            <Link to="/account" className="text-sm font-medium text-navy">
+            <Link to="/account" className="shrink-0 text-sm font-medium text-navy">
               Account
             </Link>
             <UserButton />
@@ -294,73 +273,6 @@ function SetupForm({
         {pending ? "Saving…" : "Save setup"}
       </button>
     </form>
-  );
-}
-
-function ReviewPanel({
-  board,
-  onSubmitted,
-  onError,
-}: {
-  board: MechanicBoard;
-  onSubmitted: (board: MechanicBoard) => void;
-  onError: (message: string) => void;
-}) {
-  const [pending, setPending] = useState(false);
-  const blockers = reviewBlockers({
-    name: board.profile.name,
-    workshop: board.profile.workshop,
-    experience: board.profile.experience,
-    visitCharge: board.profile.visitCharge,
-    radiusKm: board.profile.radiusKm,
-    licence: board.profile.licence,
-    serviceCount: 1,
-  });
-  const status = board.profile.verification;
-  const tone =
-    status === "APPROVED" ? "bg-ok-soft" : status === "REJECTED" ? "bg-bad-soft" : status === "PENDING" ? "bg-warn-soft" : "bg-card";
-
-  return (
-    <section className="space-y-4">
-      <p className={`rounded-xl px-4 py-3 text-sm font-medium text-navy ${tone}`}>{STATUS_LABEL[status]}</p>
-      <dl className="space-y-1 text-sm">
-        <Row label="Workshop" value={board.profile.workshop || "—"} />
-        <Row label="Experience" value={`${board.profile.experience} years`} />
-        <Row label="Visit charge" value={`₹${board.profile.visitCharge}`} />
-        <Row label="Coverage" value={`${board.profile.radiusKm} km`} />
-        <Row label="Licence" value={board.profile.licence || "—"} />
-      </dl>
-      {blockers.length > 0 ? (
-        <ul className="space-y-1 text-sm text-bad">
-          {blockers.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      ) : null}
-      {status === "NOT_SUBMITTED" || status === "REJECTED" ? (
-        <button
-          type="button"
-          disabled={pending || blockers.length > 0}
-          className="rounded-lg bg-blue px-4 py-3 text-sm font-medium text-paper disabled:opacity-60"
-          onClick={() => {
-            setPending(true);
-            submitMechanicReview()
-              .then((next) => {
-                if (!next.ok) onError("Only a mechanic can submit this.");
-                else onSubmitted(next);
-              })
-              .catch((err: unknown) => onError(err instanceof Error ? err.message : "Could not submit."))
-              .finally(() => setPending(false));
-          }}
-        >
-          {pending ? "Submitting…" : "Submit for review"}
-        </button>
-      ) : status === "APPROVED" ? (
-        <p className="text-sm text-muted">Approved. Go online to take a request inside your coverage.</p>
-      ) : (
-        <p className="text-sm text-muted">You cannot approve yourself. An administrator does that from the admin desk.</p>
-      )}
-    </section>
   );
 }
 
@@ -591,15 +503,6 @@ function JobsPanel({ onError }: { onError: (message: string) => void }) {
           </li>
         ))}
       </ul>
-    </div>
-  );
-}
-
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex justify-between gap-3">
-      <dt className="text-muted">{label}</dt>
-      <dd className="font-medium text-navy">{value}</dd>
     </div>
   );
 }
