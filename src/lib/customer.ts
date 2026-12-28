@@ -72,10 +72,11 @@ type BookingInput = {
 function cleanVehicle(input: VehicleInput): VehicleInput {
   const manufacturer = input.manufacturer.trim();
   const model = input.model.trim();
-  if (!VEHICLE_TYPES.includes(input.type)) throw new Error("Choose a motorcycle or a scooter.");
+  if (!VEHICLE_TYPES.includes(input.type)) throw new Error("Choose a 2 wheeler or a 4 wheeler.");
   if (!FUELS.includes(input.fuel)) throw new Error("Choose petrol or electric.");
-  if (manufacturer.length < 2 || manufacturer.length > 40) throw new Error("Enter the manufacturer.");
-  if (model.length < 1 || model.length > 40) throw new Error("Enter the model.");
+  if (manufacturer.length < 2) throw new Error("Enter the vehicle name.");
+  if (manufacturer.length > 40) throw new Error("That name is too long.");
+  if (model.length > 40) throw new Error("That name is too long.");
   return {
     id: input.id,
     type: input.type,
@@ -246,6 +247,9 @@ export const saveVehicle = createServerFn({ method: "POST" })
     const id = await customerId(context.userId);
     if (!id) return { ok: false as const, reason: "role" as const };
     const sql = await getSql();
+    await sql`alter table vehicles drop constraint if exists vehicles_type_check`;
+    await sql`update vehicles set type = 'TWO_WHEELER' where type in ('MOTORCYCLE', 'SCOOTER')`;
+    await sql`alter table vehicles add constraint vehicles_type_check check (type in ('TWO_WHEELER', 'FOUR_WHEELER'))`;
     const clash = await sql<{ id: string }>`
       select id from vehicles where registration_number = ${data.registration} limit 1
     `;

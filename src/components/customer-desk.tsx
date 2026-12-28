@@ -112,7 +112,7 @@ export function CustomerDesk() {
       })
       .catch((err: unknown) => {
         if (cancelled) return;
-        setError(err instanceof Error ? err.message : "Could not load your bikes.");
+        setError(err instanceof Error ? err.message : "Could not load your vehicles.");
         setStatus("error");
       });
     return () => {
@@ -140,7 +140,7 @@ export function CustomerDesk() {
     return (
       <Shell>
         <h1 className="font-display text-4xl font-semibold text-navy">Request help</h1>
-        <p className="mt-2 text-sm text-muted">Sign in as a rider to save a bike and open a request.</p>
+        <p className="mt-2 text-sm text-muted">Sign in as a rider to save a vehicle and open a request.</p>
         <Link to="/login" className="mt-6 inline-block rounded-lg bg-blue px-4 py-3 text-sm font-medium text-paper">
           Sign in
         </Link>
@@ -183,7 +183,7 @@ export function CustomerDesk() {
         {(
           [
             ["request", "New request"],
-            ["vehicles", "Bikes"],
+            ["vehicles", "Vehicles"],
             ["requests", "My requests"],
             ["profile", "Profile"],
           ] as const
@@ -311,10 +311,10 @@ function RequestForm({
   if (board.vehicles.length === 0) {
     return (
       <section className="rounded-xl border border-line bg-card p-5">
-        <h2 className="text-lg font-semibold text-navy">Add a bike first</h2>
-        <p className="mt-1 text-sm text-muted">A request needs the motorcycle or scooter that is stuck.</p>
+        <h2 className="text-lg font-semibold text-navy">Add a vehicle first</h2>
+        <p className="mt-1 text-sm text-muted">A request needs the vehicle that is stuck.</p>
         <button type="button" onClick={onVehicles} className="mt-4 rounded-lg bg-blue px-4 py-3 text-sm font-medium text-paper">
-          Add a bike
+          Add a vehicle
         </button>
       </section>
     );
@@ -408,11 +408,11 @@ function RequestForm({
         </div>
       </fieldset>
       <label className="block text-sm font-medium text-navy">
-        Bike
+        Vehicle
         <select className={fieldClass} value={vehicleId} onChange={(event) => setVehicleId(event.target.value)}>
           {board.vehicles.map((vehicle) => (
             <option key={vehicle.id} value={vehicle.id}>
-              {vehicle.manufacturer} {vehicle.model} · {vehicle.registration}
+              {vehicleName(vehicle)} · {vehicle.registration}
             </option>
           ))}
         </select>
@@ -538,6 +538,15 @@ function RequestForm({
   );
 }
 
+function vehicleName(vehicle: { manufacturer: string; model: string }) {
+  if (!vehicle.model || vehicle.model === "-") return vehicle.manufacturer;
+  return `${vehicle.manufacturer} ${vehicle.model}`;
+}
+
+function kindLabel(type: string) {
+  return type === "FOUR_WHEELER" ? "4 wheeler" : "2 wheeler";
+}
+
 function VehicleForm({
   vehicles,
   onSaved,
@@ -548,9 +557,8 @@ function VehicleForm({
   onError: (message: string) => void;
 }) {
   const [editing, setEditing] = useState<string | null>(null);
-  const [type, setType] = useState<"MOTORCYCLE" | "SCOOTER">("MOTORCYCLE");
-  const [manufacturer, setManufacturer] = useState("");
-  const [model, setModel] = useState("");
+  const [type, setType] = useState<"TWO_WHEELER" | "FOUR_WHEELER">("TWO_WHEELER");
+  const [name, setName] = useState("");
   const [registration, setRegistration] = useState("");
   const [fuel, setFuel] = useState<"PETROL" | "ELECTRIC">("PETROL");
   const [pending, setPending] = useState(false);
@@ -558,19 +566,17 @@ function VehicleForm({
 
   function edit(vehicle: CustomerVehicle) {
     setEditing(vehicle.id);
-    setType(vehicle.type);
-    setManufacturer(vehicle.manufacturer);
-    setModel(vehicle.model);
+    setType(vehicle.type === "FOUR_WHEELER" ? "FOUR_WHEELER" : "TWO_WHEELER");
+    setName(vehicleName(vehicle));
     setRegistration(vehicle.registration);
     setFuel(vehicle.fuel === "ELECTRIC" ? "ELECTRIC" : "PETROL");
   }
 
   function reset() {
     setEditing(null);
-    setManufacturer("");
-    setModel("");
+    setName("");
     setRegistration("");
-    setType("MOTORCYCLE");
+    setType("TWO_WHEELER");
     setFuel("PETROL");
   }
 
@@ -579,16 +585,16 @@ function VehicleForm({
     setPending(true);
     try {
       const next = await saveVehicle({
-        data: { id: editing, type, manufacturer, model, registration, fuel },
+        data: { id: editing, type, manufacturer: name, model: "", registration, fuel },
       });
       if (!next.ok) {
-        onError("Only a rider can save a bike.");
+        onError("Only a rider can save a vehicle.");
       } else {
         onSaved(next);
         reset();
       }
     } catch (err: unknown) {
-      onError(err instanceof Error ? err.message : "Could not save the bike.");
+      onError(err instanceof Error ? err.message : "Could not save the vehicle.");
     } finally {
       setPending(false);
     }
@@ -596,15 +602,13 @@ function VehicleForm({
 
   return (
     <div className="space-y-4">
-      {vehicles.length === 0 ? <p className="text-sm text-muted">No bikes saved yet.</p> : null}
+      {vehicles.length === 0 ? <p className="text-sm text-muted">No vehicles saved yet.</p> : null}
       <ul className="space-y-2">
         {vehicles.map((vehicle) => (
           <li key={vehicle.id} className="rounded-xl border border-line bg-card p-4">
-            <p className="font-semibold text-navy">
-              {vehicle.manufacturer} {vehicle.model}
-            </p>
+            <p className="font-semibold text-navy">{vehicleName(vehicle)}</p>
             <p className="text-sm text-muted">
-              {vehicle.registration} · {vehicle.type === "SCOOTER" ? "Scooter" : "Motorcycle"} · {vehicle.fuel.toLowerCase()}
+              {vehicle.registration} · {kindLabel(vehicle.type)} · {vehicle.fuel.toLowerCase()}
             </p>
             <div className="mt-3 flex gap-2">
               <button type="button" onClick={() => edit(vehicle)} className="rounded-lg border border-line px-3 py-2 text-sm font-medium text-navy">
@@ -617,12 +621,12 @@ function VehicleForm({
                   onClick={() => {
                     deleteVehicle({ data: vehicle.id })
                       .then((next) => {
-                        if (!next.ok) onError("Only a rider can remove a bike.");
+                        if (!next.ok) onError("Only a rider can remove a vehicle.");
                         else onSaved(next);
                         setConfirmId(null);
                       })
                       .catch((err: unknown) => {
-                        onError(err instanceof Error ? err.message : "Could not remove the bike.");
+                        onError(err instanceof Error ? err.message : "Could not remove the vehicle.");
                       });
                   }}
                 >
@@ -638,12 +642,12 @@ function VehicleForm({
         ))}
       </ul>
       <form onSubmit={onSubmit} className="space-y-3 rounded-xl border border-line bg-card p-4">
-        <h2 className="text-lg font-semibold text-navy">{editing ? "Edit bike" : "Add a bike"}</h2>
+        <h2 className="text-lg font-semibold text-navy">{editing ? "Edit vehicle" : "Add a vehicle"}</h2>
         <div className="grid grid-cols-2 gap-2">
           {(
             [
-              ["MOTORCYCLE", "Motorcycle"],
-              ["SCOOTER", "Scooter"],
+              ["TWO_WHEELER", "2 wheeler"],
+              ["FOUR_WHEELER", "4 wheeler"],
             ] as const
           ).map(([value, label]) => (
             <button
@@ -657,28 +661,35 @@ function VehicleForm({
             </button>
           ))}
         </div>
+        <div className="grid grid-cols-2 gap-2">
+          {(
+            [
+              ["PETROL", "Petrol"],
+              ["ELECTRIC", "Electric"],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={fuel === value}
+              onClick={() => setFuel(value)}
+              className={fuel === value ? "rounded-lg bg-navy px-3 py-3 text-sm font-medium text-paper" : "rounded-lg border border-line px-3 py-3 text-sm font-medium text-navy"}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
         <label className="block text-sm font-medium text-navy">
-          Manufacturer
-          <input className={fieldClass} value={manufacturer} onChange={(event) => setManufacturer(event.target.value)} required />
-        </label>
-        <label className="block text-sm font-medium text-navy">
-          Model
-          <input className={fieldClass} value={model} onChange={(event) => setModel(event.target.value)} required />
+          Name
+          <input className={fieldClass} value={name} onChange={(event) => setName(event.target.value)} placeholder="Honda Activa" required />
         </label>
         <label className="block text-sm font-medium text-navy">
           Registration
-          <input className={fieldClass} value={registration} onChange={(event) => setRegistration(event.target.value)} required />
-        </label>
-        <label className="block text-sm font-medium text-navy">
-          Fuel
-          <select className={fieldClass} value={fuel} onChange={(event) => setFuel(event.target.value === "ELECTRIC" ? "ELECTRIC" : "PETROL")}>
-            <option value="PETROL">Petrol</option>
-            <option value="ELECTRIC">Electric</option>
-          </select>
+          <input className={fieldClass} value={registration} onChange={(event) => setRegistration(event.target.value)} placeholder="MH12AB1234" required />
         </label>
         <div className="flex gap-2">
           <button type="submit" disabled={pending} className="rounded-lg bg-blue px-4 py-3 text-sm font-medium text-paper disabled:opacity-60">
-            {pending ? "Saving…" : editing ? "Save changes" : "Save bike"}
+            {pending ? "Saving…" : editing ? "Save changes" : "Save vehicle"}
           </button>
           {editing ? (
             <button type="button" onClick={reset} className="rounded-lg px-4 py-3 text-sm font-medium text-navy">

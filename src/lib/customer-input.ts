@@ -1,5 +1,5 @@
 export const FUELS = ["PETROL", "ELECTRIC"] as const;
-export const VEHICLE_TYPES = ["MOTORCYCLE", "SCOOTER"] as const;
+export const VEHICLE_TYPES = ["TWO_WHEELER", "FOUR_WHEELER"] as const;
 
 export type Fuel = (typeof FUELS)[number];
 export type VehicleType = (typeof VEHICLE_TYPES)[number];
