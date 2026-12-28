@@ -14,7 +14,7 @@ export const Route = createRootRoute({
       {
         name: "description",
         content:
-          "Roadside help for bikes and cars. Request a mechanic, track the pin, and pay on the job.",
+          "Stuck on the road? Request an approved mechanic for a bike or car, see an average bill in rupees, and watch them arrive.",
       },
       { name: "theme-color", content: "#0b1f3a" },
     ],

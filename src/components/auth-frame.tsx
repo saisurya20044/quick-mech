@@ -16,8 +16,9 @@ export function AuthFrame({
   return (
     <main className="min-h-screen bg-paper px-4 py-8 text-ink">
       <div className="mx-auto w-full max-w-md">
-        <Link to="/" className="font-display text-2xl font-semibold text-navy">
-          RoadResQ
+        <Link to="/" className="flex items-center gap-3">
+          <img src="/icon.png" alt="" width={40} height={40} className="size-10 rounded-lg" />
+          <span className="font-display text-2xl font-semibold text-navy">RoadResQ</span>
         </Link>
         <h1 className="mt-6 font-display text-4xl font-semibold text-navy">{title}</h1>
         <p className="mt-2 text-sm text-muted">{lede}</p>

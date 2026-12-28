@@ -49,7 +49,7 @@ function RegisterPage() {
   }
 
   return (
-    <AuthFrame title="Create an account" lede="Customers request help. Mechanics wait for approval before they receive jobs.">
+    <AuthFrame title="Get help on the road" lede="Customers request a mechanic. Mechanics join after the workshop is approved.">
       <form onSubmit={onSubmit} className="space-y-3">
         <label className="block text-sm font-medium text-navy">
           Full name
@@ -68,8 +68,8 @@ function RegisterPage() {
           <div className="grid grid-cols-2 gap-2">
             {(
               [
-                ["CUSTOMER", "Rider"],
-                ["MECHANIC", "Mechanic"],
+                ["CUSTOMER", "I need help"],
+                ["MECHANIC", "I repair"],
               ] as const
             ).map(([value, label]) => (
               <button

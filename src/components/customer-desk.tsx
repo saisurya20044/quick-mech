@@ -241,8 +241,8 @@ export function CustomerDesk() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-4xl font-semibold text-navy">Request help</h1>
-          <p className="mt-1 text-sm text-muted">
-            {board.profile.fullName}. A request stays pending until a mechanic can accept it.
+          <p className="mt-1 max-w-md text-sm text-muted">
+            {board.profile.fullName}, pick the fault and the street. You will see an average bill before it goes out.
           </p>
         </div>
       </div>
@@ -321,7 +321,8 @@ function Shell({ children, inbox = false }: { children: ReactNode; inbox?: boole
     <div className="min-h-screen bg-paper text-ink">
       <header className="border-b border-line">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
-          <Link to="/" className="font-display text-2xl font-semibold text-navy">
+          <Link to="/" className="flex items-center gap-2 font-display text-2xl font-semibold text-navy">
+            <img src="/icon.png" alt="" width={32} height={32} className="size-8 rounded-md" />
             RoadResQ
           </Link>
           <div className="flex items-center gap-2">
@@ -541,12 +542,15 @@ function RequestForm({
         </div>
       </fieldset>
       {quote ? (
-        <p className="rounded-xl border border-line bg-card p-4 text-sm text-ink">
-          <span className="font-semibold text-navy">Average bill {rupees(quote.total)}.</span>{" "}
-          {quote.km == null
-            ? `Repair ${rupees(quote.repair)} for this fault. Travel is ₹${quote.perKm} per km once a mechanic is in range.`
-            : `Repair ${rupees(quote.repair)} for this fault, plus ${rupees(quote.travel)} for ${quote.km} km at ₹${quote.perKm} per km.`}
-          <span className="mt-1 block text-muted">An average, not the final bill. The mechanic sets that after the repair.</span>
+        <p className="rounded-2xl bg-navy p-5 text-paper">
+          <span className="text-xs font-medium uppercase tracking-wide text-orange">Average bill</span>
+          <span className="mt-1 block font-display text-4xl font-semibold">{rupees(quote.total)}</span>
+          <span className="mt-2 block text-sm text-paper/75">
+            {quote.km == null
+              ? `Repair ${rupees(quote.repair)} for this fault. Travel is ₹${quote.perKm} per km once a mechanic is in range.`
+              : `Repair ${rupees(quote.repair)} for this fault, plus ${rupees(quote.travel)} for ${quote.km} km at ₹${quote.perKm} per km.`}
+          </span>
+          <span className="mt-2 block text-sm text-paper/60">An average, not the final bill. The mechanic sets that after the repair.</span>
         </p>
       ) : null}
       <label className="block text-sm font-medium text-navy">
