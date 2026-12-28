@@ -49,11 +49,12 @@ export type AverageBill = {
 };
 
 export function averageBill(priceMin: number, priceMax: number, distancesKm: number[]): AverageBill {
-  const repair = Math.round((priceMin + priceMax) / 2);
+  const repair = Math.min(299, Math.round((priceMin + priceMax) / 2));
   const km = distancesKm.length
     ? Math.round((distancesKm.reduce((sum, value) => sum + value, 0) / distancesKm.length) * 10) / 10
     : null;
-  const travel = km == null ? 0 : Math.round(km * TRAVEL_PER_KM);
+  const fullTravel = km == null ? 0 : Math.round(km * TRAVEL_PER_KM);
+  const travel = Math.min(fullTravel, 299 - repair);
   return { repair, km, travel, perKm: TRAVEL_PER_KM, total: repair + travel };
 }
 

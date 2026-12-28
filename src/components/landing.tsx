@@ -139,7 +139,7 @@ export function Landing() {
               <ul className="mt-2 grid grid-cols-2 gap-2">
                 {[
                   ["Flat tyre", "The fault"],
-                  ["Est. ₹680", "Average bill"],
+                  ["Est. ₹250", "Average bill"],
                   ["Mechanic assigned", "Approved, in range"],
                   ["4 km away", "Coming to you"],
                 ].map(([title, detail], index) => (
