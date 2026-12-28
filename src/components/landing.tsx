@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { BadgeCheck, ChevronDown, IndianRupee, Navigation, Wrench } from "lucide-react";
+import { BadgeCheck, ChevronDown, IndianRupee, MapPin, Navigation, Wrench } from "lucide-react";
 import { UserButton } from "@/lib/auth/gates";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 
@@ -126,9 +126,9 @@ function Faqs() {
 
   return (
     <section id="faq" className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-12 sm:px-6">
-      <h2 className="font-display text-2xl font-semibold text-navy sm:text-3xl">Questions, answered</h2>
+      <h2 className="text-3xl font-extrabold tracking-tight text-black">Questions, answered</h2>
       <p className="mt-2 max-w-xl text-sm text-muted">Tap a question to see how the app works.</p>
-      <div className="mt-5 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
+      <div className="mt-5 divide-y divide-neutral-200 overflow-hidden rounded-3xl border border-neutral-200 bg-white">
         {faqs.map(([question, answer], index) => {
           const on = open === index;
           return (
@@ -137,7 +137,7 @@ function Faqs() {
                 type="button"
                 aria-expanded={on}
                 onClick={() => setOpen(on ? -1 : index)}
-                className="flex w-full items-center justify-between gap-3 px-4 py-4 text-left text-base font-medium text-navy"
+                className="flex w-full items-center justify-between gap-3 px-4 py-4 text-left text-base font-semibold text-black"
               >
                 {question}
                 <ChevronDown className={`size-5 shrink-0 text-muted transition ${on ? "rotate-180" : ""}`} aria-hidden />
@@ -157,59 +157,94 @@ export function Landing() {
   const helpTo = user ? "/customer" : "/register";
 
   return (
-    <div className="min-h-screen bg-paper text-ink">
-      <header className="sticky top-0 z-20 border-b border-line bg-paper/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
-          <a href="#top" className="flex min-w-0 items-center gap-2">
-            <img src="/icon.png" alt="" width={40} height={40} className="size-10 shrink-0 rounded-lg" />
-            <div className="min-w-0">
-              <p className="font-display text-lg font-semibold leading-none text-navy sm:text-xl">Quick Mech</p>
-              <p className="hidden text-sm text-muted sm:block">Help comes to the vehicle</p>
-            </div>
+    <div className="min-h-screen bg-[#f6f7fb] text-black">
+      <header className="sticky top-0 z-20 bg-white">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <a href="#top" className="shrink-0 rounded-full bg-[#f5c400] px-4 py-2 text-base font-extrabold tracking-tight text-black sm:text-lg">
+            quick mech
           </a>
-          <nav className="flex shrink-0 items-center gap-1 text-sm font-medium">
+          <nav className="hidden items-center gap-7 text-sm font-medium text-neutral-500 lg:flex">
+            <a href="#top" className="border-b-2 border-black pb-1 font-semibold text-black">
+              Home
+            </a>
+            <a href="#how" className="hover:text-black">
+              How it works
+            </a>
+            <a href="#safety" className="hover:text-black">
+              Safety
+            </a>
+            <a href="#faq" className="hover:text-black">
+              FAQs
+            </a>
+            <a href="#workshops" className="hover:text-black">
+              For mechanics
+            </a>
+          </nav>
+          <div className="flex shrink-0 items-center gap-2 text-sm font-medium">
             {user ? (
               <UserButton />
             ) : (
-              <Link to="/login" className="rounded-lg px-2 py-2 text-navy sm:px-3">
+              <Link to="/login" className="px-2 py-2 text-black">
                 Sign in
               </Link>
             )}
-            {!isPending ? (
-              <Link to={helpTo} className="rounded-lg bg-orange px-3 py-2.5 text-paper sm:px-4">
-                Get help
-              </Link>
-            ) : null}
-          </nav>
+          </div>
         </div>
+        <nav className="flex gap-5 overflow-x-auto px-4 pb-3 text-sm font-medium text-neutral-500 lg:hidden">
+          <a href="#top" className="shrink-0 border-b-2 border-black pb-1 font-semibold text-black">
+            Home
+          </a>
+          <a href="#how" className="shrink-0">
+            How it works
+          </a>
+          <a href="#safety" className="shrink-0">
+            Safety
+          </a>
+          <a href="#faq" className="shrink-0">
+            FAQs
+          </a>
+          <a href="#workshops" className="shrink-0">
+            For mechanics
+          </a>
+        </nav>
       </header>
 
       <main id="top">
-        <section className="bg-navy text-paper">
-          <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-8 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
-            <div>
-              <p className="text-sm font-medium uppercase tracking-wide text-orange">Bikes and cars</p>
-              <h1 className="mt-3 font-display text-4xl font-semibold leading-[1.08] sm:text-5xl lg:text-6xl">
-                Stuck on the road? A mechanic comes to you.
+        <section className="overflow-hidden">
+          <div className="mx-auto flex max-w-6xl flex-col items-start gap-8 px-4 py-8 sm:px-6 sm:py-14 lg:flex-row lg:items-center lg:py-16">
+            <div className="w-full max-w-xl">
+              <h1 className="text-[2.45rem] font-extrabold leading-[1.02] tracking-tight text-black sm:text-6xl">
+                A mechanic
+                <span className="mt-1 block">at your vehicle.</span>
               </h1>
-              <p className="mt-4 max-w-xl text-base text-paper/75">
-                Tell us the fault and the street. You see an average bill in rupees, then an approved mechanic accepts and you watch them on the map.
+              <p className="mt-4 max-w-md text-lg text-neutral-600">
+                Fast roadside repairs for bikes and cars, right where you stopped.
               </p>
-              <div className="mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:flex-wrap">
-                {isPending ? <div className="h-12 w-full animate-pulse rounded-lg bg-navy-soft sm:w-40" /> : null}
-                {!isPending ? (
-                  <Link to={helpTo} className="rounded-lg bg-orange px-5 py-3.5 text-center text-base font-medium text-paper">
-                    {user ? "Request help" : "Get help now"}
-                  </Link>
-                ) : null}
-                {!isPending && !user ? (
-                  <Link to="/login" className="rounded-lg border border-paper/20 px-5 py-3.5 text-center text-base font-medium text-paper">
-                    I already have an account
-                  </Link>
-                ) : null}
-              </div>
+              {!isPending ? (
+                <Link
+                  to={helpTo}
+                  className="mt-8 flex items-center gap-3 rounded-2xl border border-neutral-200 bg-white px-4 py-4 text-base text-neutral-500 shadow-sm"
+                >
+                  <MapPin className="size-5 shrink-0 text-black" aria-hidden />
+                  {user ? "Open your request" : "Enter the street you are on"}
+                </Link>
+              ) : (
+                <div className="mt-8 h-14 animate-pulse rounded-2xl bg-white" />
+              )}
             </div>
-            <aside className="rescue-card rounded-2xl border border-white/10 p-4 text-paper sm:p-5">
+            <div className="w-full lg:-mr-16">
+              <img
+                src="/hero-mech.jpg"
+                alt="A mechanic arriving on a motorcycle"
+                width={640}
+                height={640}
+                className="ml-auto aspect-square w-full max-w-md rounded-full object-cover object-[center_22%] sm:max-w-lg lg:max-w-[32rem]"
+              />
+            </div>
+          </div>
+        </section>
+        <section className="mx-auto max-w-6xl px-4 pb-4 sm:px-6">
+          <aside className="rescue-card rounded-3xl border border-white/10 p-4 text-paper sm:p-5">
               <div className="flex items-start justify-between gap-2">
                 <p className="min-w-0 text-[0.7rem] font-semibold leading-snug tracking-wide text-[#f97316]">A MECHANIC ON THE WAY</p>
                 <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-semibold tracking-wide">
@@ -294,26 +329,25 @@ export function Landing() {
                   </span>
                 </li>
               </ul>
-            </aside>
-          </div>
+          </aside>
         </section>
 
-        <section className="mx-auto grid max-w-6xl gap-3 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+        <section id="safety" className="mx-auto grid max-w-6xl scroll-mt-24 gap-3 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
           {promises.map(([title, body]) => (
-            <div key={title} className="rounded-xl border border-line bg-card p-4">
-              <h2 className="text-base font-semibold text-navy">{title}</h2>
+            <div key={title} className="rounded-2xl border border-neutral-200 bg-white p-4">
+              <h2 className="text-base font-semibold text-black">{title}</h2>
               <p className="mt-1 text-sm text-muted">{body}</p>
             </div>
           ))}
         </section>
 
-        <section className="mx-auto max-w-6xl px-4 pb-4 sm:px-6">
-          <h2 className="font-display text-2xl font-semibold text-navy sm:text-3xl">Four steps. Then you are moving again.</h2>
+        <section id="how" className="mx-auto max-w-6xl scroll-mt-24 px-4 pb-4 sm:px-6">
+          <h2 className="text-3xl font-extrabold tracking-tight text-black">Four steps. Then you are moving again.</h2>
           <ol className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map(([n, title, body]) => (
-              <li key={n} className="rounded-xl border border-line bg-card p-4">
-                <p className="font-display text-3xl font-semibold text-orange">{n}</p>
-                <h3 className="mt-2 text-lg font-semibold text-navy">{title}</h3>
+              <li key={n} className="rounded-2xl border border-neutral-200 bg-white p-4">
+                <p className="text-3xl font-extrabold text-[#f5c400]">{n}</p>
+                <h3 className="mt-2 text-lg font-semibold text-black">{title}</h3>
                 <p className="mt-1 text-sm text-muted">{body}</p>
               </li>
             ))}
@@ -321,15 +355,15 @@ export function Landing() {
         </section>
 
         <section className="mx-auto mt-8 grid max-w-6xl gap-4 px-4 sm:px-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)]">
-          <div className="rounded-2xl border border-line bg-card p-6">
-            <h2 className="font-display text-2xl font-semibold text-navy sm:text-3xl">Faults we send someone for</h2>
+          <div className="rounded-3xl border border-neutral-200 bg-white p-6">
+            <h2 className="text-3xl font-extrabold tracking-tight text-black">Faults we send someone for</h2>
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
               {repairs.map((group) => (
                 <div key={group.kind}>
-                  <h3 className="text-sm font-medium text-navy">{group.kind}</h3>
+                  <h3 className="text-sm font-semibold text-black">{group.kind}</h3>
                   <ul className="mt-2 flex flex-wrap gap-2">
                     {group.items.map((service) => (
-                      <li key={service} className="rounded-lg bg-paper px-3 py-2 text-sm text-navy">
+                      <li key={service} className="rounded-full bg-[#f6f7fb] px-3 py-2 text-sm text-black">
                         {service}
                       </li>
                     ))}
@@ -338,30 +372,30 @@ export function Landing() {
               ))}
             </div>
           </div>
-          <div className="flex flex-col justify-between rounded-2xl bg-navy p-6 text-paper">
+          <div className="flex flex-col justify-between rounded-3xl bg-[#f5c400] p-6 text-black">
             <div>
-              <h2 className="font-display text-2xl font-semibold sm:text-3xl">Need a mechanic now?</h2>
-              <p className="mt-2 text-sm text-paper/75">
+              <h2 className="text-3xl font-extrabold tracking-tight">Need a mechanic now?</h2>
+              <p className="mt-2 text-sm text-black/70">
                 Create an account, add the vehicle once, and send the request from the street you are on.
               </p>
             </div>
-            <Link to={helpTo} className="mt-6 block rounded-lg bg-orange px-5 py-3.5 text-center text-base font-medium text-paper">
+            <Link to={helpTo} className="mt-6 block rounded-full bg-black px-5 py-3.5 text-center text-base font-semibold text-white">
               {user ? "Open your request" : "Create a free account"}
             </Link>
           </div>
         </section>
 
-        <section className="mx-auto mt-4 max-w-6xl px-4 pb-12 sm:px-6">
-          <div className="mechanic-join relative overflow-hidden rounded-2xl border border-white/10 bg-[#0f172a] p-5 text-paper sm:p-6">
+        <section id="workshops" className="mx-auto mt-4 max-w-6xl scroll-mt-24 px-4 pb-12 sm:px-6">
+          <div className="relative overflow-hidden rounded-3xl bg-black p-5 text-white sm:p-6">
             <div className="mechanic-join-shine" aria-hidden />
             <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3">
-                <span className="mechanic-join-mark grid size-12 shrink-0 place-items-center rounded-xl bg-[#f97316] text-white">
+                <span className="mechanic-join-mark grid size-12 shrink-0 place-items-center rounded-full bg-[#f5c400] text-black">
                   <Wrench className="size-6" aria-hidden />
                 </span>
                 <div>
-                  <p className="text-xs font-semibold tracking-wide text-[#f97316]">For workshops</p>
-                  <h2 className="mt-1 font-display text-2xl font-semibold">Join as a mechanic</h2>
+                  <p className="text-xs font-semibold tracking-wide text-[#f5c400]">For workshops</p>
+                  <h2 className="mt-1 text-2xl font-extrabold tracking-tight">Join as a mechanic</h2>
                   <p className="mt-1 max-w-md text-sm text-paper/70">
                     Get approved, go online, and take jobs that stop inside your area.
                   </p>
@@ -369,7 +403,7 @@ export function Landing() {
               </div>
               <Link
                 to="/register"
-                className="block rounded-lg bg-[#f97316] px-5 py-3.5 text-center text-base font-medium text-white sm:shrink-0"
+                className="block rounded-full bg-[#f5c400] px-5 py-3.5 text-center text-base font-semibold text-black sm:shrink-0"
               >
                 Start the workshop
               </Link>
@@ -379,10 +413,10 @@ export function Landing() {
         <Faqs />
       </main>
 
-      <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-sm text-muted sm:px-6">
+      <footer className="border-t border-neutral-200 bg-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-sm text-neutral-500 sm:px-6">
           <p>Quick Mech · roadside help for 2 wheelers and 4 wheelers</p>
-          <a href="#faq" className="font-medium text-navy">
+          <a href="#faq" className="font-semibold text-black">
             FAQs
           </a>
         </div>
